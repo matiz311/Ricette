@@ -10,6 +10,7 @@ Le etichette di prodotti diversi possono variare. Se usi un’altra marca, aggio
 | --- | --- | --- | --- | --- | --- |
 | Aglio | 53 | 1 | 8,4 | 0,8 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/005000) |
 | Albume d’uovo | 43 | 0 | 10,7 | 0 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/182010) |
+| Basilico, fresco | 42 | 5,2 | 3,1 | 0,8 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/006800) |
 | Besciamella senza glutine, per 100 ml | 91 | 8,4 | 3,1 | 5 | [Parmalat Chef](https://www.parmalat.it/chef/prodotti/besciamella/besciamella-senza-lattosio-500ml) |
 | Borlotti in scatola, scolati | 102 | 15,9 | 6,7 | 0,5 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/004130) |
 | Broccoli crudi | 30 | 2 | 3,4 | 0,3 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/005180) |
@@ -20,6 +21,7 @@ Le etichette di prodotti diversi possono variare. Se usi un’altra marca, aggio
 | Cumino macinato | 375 | 33,74 | 17,81 | 22,27 | [USDA, n. 02014](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg02.pdf) |
 | Dashi granulare | 240 | 30 | 27 | 0 | [Ajinomoto, etichetta per 1 g](https://www.ajinomoto.co.jp/products/detail/?ProductName=hondashi) |
 | Fagioli rossi in scatola, scolati | 104 | 13 | 8,9 | 0,5 | [Bonduelle, etichetta su Unes](https://www.spesaonline.unes.it/u2/Dispensa-salata/Legumi/Fagioli/Bonduelle-Legumeria-Fagioli-Rossi-3-x-160-g/p/113731) |
+| Farina 00 Caputo Pizzeria | 354 | 72 | 12,5 | 1 | [Caputo, etichetta su Carrefour](https://www.carrefour.it/p/caputo-pizzeria-farina-di-grano-tenero-tipo-00-1-kg/8014601036100.html) |
 | Farina di ceci | 360 | 47 | 21 | 6,3 | [Molino Rossi Angelo](https://www.molinorossiangelo.it/prodotto/farina-di-ceci/) |
 | Farina di frumento tipo 00 | 323 | 71,6 | 11 | 0,7 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/000220) |
 | Fesa di tacchino cruda | 107 | 0 | 24 | 1,2 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/106850) |
@@ -32,6 +34,7 @@ Le etichette di prodotti diversi possono variare. Se usi un’altra marca, aggio
 | Misto mare surgelato | 76 | 1,2 | 15 | 1,1 | [Selex](https://www.prodottiselex.it/prodotto/8003100008794) |
 | Misto scoglio surgelato con brodo | 54 | 1,3 | 8,7 | 1,6 | [Arbi](https://www.arbi.it/it/prodotti/misti-per-antipasti-e-primi/misto-scoglio-300g/) |
 | Mozzarella leggera | 171 | 1 | 17 | 11 | [Galbani](https://www.galbani.it/prodotti/santa-lucia/mozzarella-leggera) |
+| Mozzarella vaccina Santa Lucia | 220 | 2 | 17 | 16 | [Galbani](https://www.galbani.it/prodotti/santa-lucia/mozzarella-santa-lucia) |
 | Olio extravergine di oliva | 899 | 0 | 0 | 99,9 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/009210) |
 | Olive nere snocciolate | 150 | 0,7 | 1,9 | 14,5 | [Coop](https://www.coop.it/il-prodotto-coop/coop/salse-condimenti-e-conserve/alimentari-confezionati/sottoli-sottaceti-18) |
 | Origano essiccato | 265 | 26,42 | 9 | 4,28 | [USDA, n. 02027](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg02.pdf) |
