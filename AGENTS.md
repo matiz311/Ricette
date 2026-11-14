@@ -1,0 +1,6 @@
+# Istruzioni per il ricettario
+
+- Parti dall’[indice](README.md) e cerca per piatto e ingrediente principale. Usa la scheda esistente quando risponde alla richiesta. Aggiungi nello stesso file le varianti che condividono la preparazione, con dosi e valori aggiornati.
+- Scrivi in italiano. Usa [il modello](MODELLO_RICETTA.md) e un nome file con parole in minuscolo separate da trattini. Aggiorna l’indice quando aggiungi una scheda o cambi i valori che vi compaiono.
+- Includi pasto, porzioni, grammi o millilitri, tempi, metodo di cottura, calorie, carboidrati, proteine e grassi. Dai la priorità a una fonte proteica, poi dimensiona carboidrati e grassi. I limiti per porzione sono 600 kcal a pranzo, 525 kcal a cena e 375 kcal a colazione.
+- Calcola i valori con i pesi indicati nella ricetta. Usa l’etichetta per i prodotti specifici o [i dati di riferimento](FONTI_NUTRIZIONALI.md). Segnala quando la stima usa un prodotto comparabile e indica gli adattamenti rispetto a una versione precedente.
