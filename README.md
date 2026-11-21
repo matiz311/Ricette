@@ -16,7 +16,7 @@ Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il p
 
 | Ricetta | Pasto | Porzioni | kcal per porzione | Proteine per porzione |
 | --- | --- | ---: | ---: | ---: |
-| [Risotto cremoso alla zucca con guanciale croccante](ricette/risotti/risotto-cremoso-zucca-guanciale-croccante.md) | Pranzo | 1 | 560 | 25 g |
+| [Risotto cremoso alla zucca con guanciale croccante](ricette/risotti/risotto-cremoso-zucca-guanciale-croccante.md) | Pranzo | 1 | 560–632 | 20–25 g |
 
 ### Piatti in padella
 
