@@ -12,6 +12,12 @@ Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il p
 | [Pasta allo scoglio con dashi](ricette/pasta/pasta-allo-scoglio-con-dashi.md) | Pranzo | 1 | 514–580 | 38–57 g |
 | [Strozzapreti senza glutine al forno con pancetta e zucchine](ricette/pasta/strozzapreti-senza-glutine-al-forno.md) | Pranzo | 5 | 573 | 28 g |
 
+### Risotti
+
+| Ricetta | Pasto | Porzioni | kcal per porzione | Proteine per porzione |
+| --- | --- | ---: | ---: | ---: |
+| [Risotto cremoso alla zucca con guanciale croccante](ricette/risotti/risotto-cremoso-zucca-guanciale-croccante.md) | Pranzo | 1 | 560 | 25 g |
+
 ### Piatti in padella
 
 | Ricetta | Pasto | Porzioni | kcal per porzione | Proteine per porzione |
