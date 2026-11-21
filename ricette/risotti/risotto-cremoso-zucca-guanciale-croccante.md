@@ -43,3 +43,16 @@ I valori sono calcolati sui pesi indicati, prima della cottura, e includono per 
 - [CREA: riso brillato](https://www.alimentinutrizione.it/tabelle-nutrizionali/000100), come riferimento comparabile per Carnaroli secco: 334 kcal, 80,4 g carboidrati, 6,7 g proteine, 0,4 g grassi per 100 g.
 - [CREA: zucca gialla fresca](https://www.alimentinutrizione.it/tabelle-nutrizionali/005720): 29 kcal, 3,5 g carboidrati, 1,1 g proteine, 0,1 g grassi per 100 g.
 - [Conad Sapori e Dintorni: guanciale](https://spesaonline.conad.it/p/sapori-e-dintorni-conad-guanciale-100-g--402454): 661 kcal, 0 g carboidrati, 10 g proteine, 69 g grassi per 100 g; valori del prodotto di riferimento.
+
+## Variante senza Parmigiano Reggiano
+
+La preparazione resta invariata, ma omettere i 15 g di Parmigiano. Mantecare fuori dal fuoco con 100 g di Philadelphia Protein, aggiungendo poca acqua calda e pepe nero. Il guanciale e il grasso di cottura restano invariati. Regolare il sale solo dopo aver assaggiato.
+
+Per una variante con un apporto proteico simile alla ricetta originale, usare **140 g di Philadelphia Protein complessivi** anziché 100 g, sempre senza Parmigiano.
+
+| Variante, 1 porzione | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
+| --- | ---: | ---: | ---: | ---: |
+| Senza Parmigiano, Philadelphia Protein 100 g | 500 | 71,1 | 20,2 | 13,5 |
+| Senza Parmigiano, Philadelphia Protein 140 g | 535 | 73,1 | 24,6 | 14,5 |
+
+I valori sono ottenuti sottraendo dalla ricetta originale 15 g di Parmigiano e, nella seconda versione, aggiungendo 40 g di Philadelphia Protein. Fare riferimento alle etichette riportate nelle [fonti nutrizionali](../../FONTI_NUTRIZIONALI.md).
