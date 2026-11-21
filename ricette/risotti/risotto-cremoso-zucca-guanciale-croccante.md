@@ -56,3 +56,44 @@ Per una variante con un apporto proteico simile alla ricetta originale, usare **
 | Senza Parmigiano, Philadelphia Protein 140 g | 535 | 73,1 | 24,6 | 14,5 |
 
 I valori sono ottenuti sottraendo dalla ricetta originale 15 g di Parmigiano e, nella seconda versione, aggiungendo 40 g di Philadelphia Protein. Fare riferimento alle etichette riportate nelle [fonti nutrizionali](../../FONTI_NUTRIZIONALI.md).
+
+## Variante essenziale con riso, zucca e burro
+
+**Pranzo** · 1 porzione · 30 minuti · Casseruola (guanciale facoltativo in padella)
+
+Questa variante è pensata per quando non sono disponibili Parmigiano, formaggio spalmabile, cipolla o rosmarino. Non è un piatto ad alto contenuto proteico: conviene compensare le proteine in un altro pasto.
+
+### Ingredienti
+
+| Ingrediente | Quantità |
+| --- | ---: |
+| Riso Carnaroli o Arborio, pesato a crudo | 70 g |
+| Zucca pulita, pesata a crudo | 250 g |
+| Burro | 10 g |
+| Acqua calda | 400–500 ml |
+| Sale e pepe (se disponibile) | q.b. |
+| Guanciale (solo se disponibile, facoltativo) | 15 g |
+
+### Procedimento
+
+1. Tagliare la zucca a cubetti. Cuocerla in casseruola con circa 100 ml d'acqua e poco sale, coperta, per circa 10 minuti, finché sarà morbida. Schiacciarne circa tre quarti e tenere qualche cubetto intero.
+2. Spostare temporaneamente la zucca in una ciotola. Nella stessa casseruola, asciugata dal liquido residuo, tostare il riso a secco per circa 2 minuti a fuoco medio, mescolando.
+3. Riunire la zucca al riso. Versare acqua calda gradualmente, mescolare e cuocere per circa 16–18 minuti, controllando il grado di cottura riportato sulla confezione del riso.
+4. Spegnere il fuoco quando il risotto è leggermente al dente e ancora morbido. Mantecare con 10 g di burro freddo e poca acqua calda se necessario. Far riposare coperto 1 minuto, poi servire.
+5. Se disponibile, rosolare a parte il guanciale in padella fredda, senza olio, a fuoco medio-basso finché croccante; aggiungerlo al risotto solo dopo l'impiattamento. Se si usa anche il grasso rilasciato, i valori stimati sotto lo includono integralmente.
+
+### Valori nutrizionali stimati
+
+| Variante, 1 porzione | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
+| --- | ---: | ---: | ---: | ---: |
+| Solo riso, zucca e burro | 382 | 65,1 | 7,5 | 8,9 |
+| Con anche 15 g di guanciale | 481 | 65,1 | 9,0 | 19,2 |
+
+Sono valori stimati riferiti alle quantità a crudo e ai prodotti comparabili; sale, pepe e acqua non contribuiscono in misura rilevante. Per il guanciale si ipotizza di consumare tutto il grasso rilasciato.
+
+### Fonti della variante
+
+- [CREA, riso brillato a crudo](https://www.alimentinutrizione.it/tabelle-nutrizionali/000100), riferimento per il riso da risotto.
+- [CREA, zucca gialla fresca](https://www.alimentinutrizione.it/tabelle-nutrizionali/005720).
+- [CREA, burro](https://www.alimentinutrizione.it/tabelle-nutrizionali/190010).
+- Guanciale: prodotto di riferimento già indicato nella ricetta principale.
