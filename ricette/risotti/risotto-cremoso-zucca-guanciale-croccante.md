@@ -97,3 +97,29 @@ Sono valori stimati riferiti alle quantità a crudo e ai prodotti comparabili; s
 - [CREA, zucca gialla fresca](https://www.alimentinutrizione.it/tabelle-nutrizionali/005720).
 - [CREA, burro](https://www.alimentinutrizione.it/tabelle-nutrizionali/190010).
 - Guanciale: prodotto di riferimento già indicato nella ricetta principale.
+
+
+## Variante realizzata per 3 persone: Philadelphia Light
+
+Questa è la variante effettivamente preparata con **Philadelphia Light** al posto di Philadelphia Protein. Stesso procedimento della ricetta principale, con guanciale croccante a guarnire.
+
+| Ingrediente | Quantità totale (3 persone) |
+| --- | ---: |
+| Riso Carnaroli, a crudo | 210 g |
+| Zucca pulita, a crudo | 750 g |
+| Guanciale | 45 g |
+| Philadelphia Light | 300 g |
+| Parmigiano Reggiano | 45 g |
+| Cipolla | 60 g |
+| Rosmarino | 3 g |
+| Acqua calda | 1.050–1.350 ml |
+| Sale e pepe | q.b. |
+
+### Valori nutrizionali stimati della variante Light
+
+| Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
+| --- | ---: | ---: | ---: | ---: |
+| Ricetta intera (3 porzioni) | 1.896 | 211,9 | 60,7 | 85,3 |
+| Una porzione | 632 | 70,6 | 20,2 | 28,4 |
+
+Per il Philadelphia Light è utilizzata la [tabella ufficiale della vaschetta](https://www.philadelphia.eu/it/i-prodotti/philadelphia-light-vaschetta/index.html) (159 kcal, carboidrati 4,4 g, proteine 6,2 g, grassi 13 g per 100 g), in sostituzione dei valori Philadelphia Protein riportati in [FONTI_NUTRIZIONALI](../../FONTI_NUTRIZIONALI.md). I valori possono cambiare per confezioni o formulazioni diverse. Questa versione **supera il limite di 600 kcal del pranzo** di circa 32 kcal per porzione.
