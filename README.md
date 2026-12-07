@@ -4,7 +4,7 @@ Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il p
 
 ## Ricettario interattivo
 
-[Apri il ricettario su GitHub Pages](https://matiz311.github.io/Ricette/): ricerca, filtri, varianti, porzioni e simulazioni nutrizionali con sostituzione degli ingredienti. Il sito legge direttamente le schede Markdown indicizzate qui sotto e le fonti nutrizionali.
+[Apri il ricettario su GitHub Pages](https://matiz311.github.io/Ricette/): ricerca, filtri per categoria e pasto, una pagina per ogni ricetta con link condivisibile, scelta di impasto e condimento per le pizze, porzioni, sostituzione degli ingredienti con ricalcolo dei valori e passaggi da spuntare durante la preparazione. Le personalizzazioni restano salvate nel browser; il pulsante «Modifica la scheda» apre il file Markdown su GitHub. Il sito legge direttamente le schede Markdown indicizzate qui sotto e le fonti nutrizionali.
 
 ## Indice
 
@@ -34,10 +34,12 @@ Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il p
 
 ### Pizze e piadine
 
+Nelle pizze l’impasto e il condimento sono separati: ogni impasto indica il condimento consigliato, ma sul sito puoi abbinarli liberamente.
+
 | Ricetta | Pasto | Porzioni | kcal per porzione | Proteine per porzione |
 | --- | --- | ---: | ---: | ---: |
-| [Pizza fatta in casa con Caputo Pizzeria](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | Pranzo | 4 | 584 | 25 g |
-| [Pizza Caputo Pizzeria con skyr](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md#variante-proteica-con-300-g-di-skyr) | Pranzo / Cena | 4 | 519–559 | 36–45 g |
+| [Pizza Caputo Pizzeria, impasto tradizionale + margherita consigliata](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md#impasto-tradizionale-al-65-di-idratazione) | Pranzo | 4 | 584 | 25 g |
+| [Pizza Caputo Pizzeria, impasto con skyr + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md#impasto-proteico-con-skyr) | Pranzo / Cena | 4 | 519–559 | 36–45 g |
 | [Pizza proteica di ceci con tonno e cannellini](ricette/pizze-e-piadine/pizza-di-ceci-tonno-e-cannellini.md) | Pranzo | 1 | 580 | 74 g |
 | [Pizza proteica di ceci e albume con pollo e funghi](ricette/pizze-e-piadine/pizza-di-ceci-e-albume-con-pollo-e-funghi.md) | Cena | 1 | 503 | 51 g |
 | [Piadina di uova con tacchino e spinacino](ricette/pizze-e-piadine/piadina-di-uova-con-tacchino.md) | Cena | 1 | 382 | 55 g |

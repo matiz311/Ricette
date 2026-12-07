@@ -6,3 +6,4 @@
 - Calcola i valori con i pesi indicati nella ricetta. Usa l’etichetta per i prodotti specifici o [i dati di riferimento](FONTI_NUTRIZIONALI.md). Segnala quando la stima usa un prodotto comparabile e indica gli adattamenti rispetto a una versione precedente.
 
 - Il sito GitHub Pages legge README.md e le schede Markdown: aggiorna sempre l’indice. Quando aggiungi varianti con tabelle separate o strutture non standard, aggiorna `web/model.js` e verifica il caricamento e i valori. Non duplicare le ricette in un catalogo manuale.
+- Nelle pizze tieni separati impasto e condimento secondo la sezione «Pizze e altre ricette componibili» del [modello](MODELLO_RICETTA.md) e indica il condimento consigliato. Il codice del sito è in `web/` (model.js legge le schede, app.js gestisce l’interfaccia, style.css lo stile): mantienilo leggibile e commentato.
