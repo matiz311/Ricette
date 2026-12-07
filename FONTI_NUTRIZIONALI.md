@@ -68,5 +68,6 @@ Le etichette di prodotti diversi possono variare. Se usi un’altra marca, aggio
 | Vino bianco, per 100 ml (approssimazione 100 g) | 70 | 0 | 0 | 0 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/405010) |
 | Minestrone surgelato, Conad 15 verdure | 52 | 8 | 2.5 | 0.6 | [Conad](https://spesaonline.conad.it/p/conad-minestrone-di-verdure-con-15-verdure-surgelato-1-kg--162027) |
 | Fiocchi di latte light, Exquisa HighPro | 70 | 4.4 | 12.5 | 0.3 | [Exquisa](https://www.exquisa.it/fiocchi/fiocchi-di-latte-light-highpro/) |
+| Lievito istantaneo per salati, Pizza Veloce (riferimento comparabile) | 245 | 14 | 6,9 | 0,9 | [Paneangeli](https://paneangeli.it/prodotti/lieviti-e-ingredienti-base/lieviti-salati/lievito-istantaneo-pizza-veloce) |
 
 Le due righe del misto mare servono come riferimenti per il preparato acquistato da Esselunga nella pasta allo scoglio.

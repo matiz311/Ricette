@@ -72,7 +72,9 @@ function catalog(md) {
     { name: "Philadelphia Light", n: [159, 4.4, 6.2, 13], unit: "g", source: "https://www.philadelphia.eu/it/i-prodotti/philadelphia-light-vaschetta/index.html" },
     { name: "Burro", n: [758, 1.1, .8, 83.4], unit: "g", source: "https://www.alimentinutrizione.it/tabelle-nutrizionali/190010 (verificare etichetta; stima)" },
   ];
-  return fromSources.concat(extra);
+  // I nuovi riferimenti vengono accodati dopo quelli storici per mantenere gli indici delle personalizzazioni salvate.
+  const appended = /^(Patate crude|Amido di mais|Gorgonzola|Noci secche|Vino bianco|Minestrone surgelato|Fiocchi di latte light|Lievito istantaneo per salati)/;
+  return fromSources.filter(x => !appended.test(x.name)).concat(extra, fromSources.filter(x => appended.test(x.name)));
 }
 
 // Nome dell'ingrediente nella scheda → riferimento nel catalogo.
@@ -89,7 +91,7 @@ const INGREDIENT_RULES = [
   [/^yogurt greco/, "Yogurt greco"], [/^olive/, "Olive nere"], [/^capperi/, "Capperi"], [/^uova/, "Uovo di gallina"], [/^albume/, "Albume"],
   [/^philadelphia protein/, "Formaggio spalmabile Philadelphia Protein"], [/^pomodoro da insalata/, "Pomodori freschi"],
   [/^spinacino/, "Spinaci"], [/^mozzarella vaccina/, "Mozzarella vaccina"], [/^mozzarella leggera/, "Mozzarella leggera"],
-  [/^lievito di birra fresco/, "Lievito di birra fresco"], [/^lievito di birra secco/, "Lievito di birra secco"],
+  [/^lievito di birra fresco/, "Lievito di birra fresco"], [/^lievito di birra secco/, "Lievito di birra secco"], [/^lievito istantaneo/, "Lievito istantaneo per salati"], [/^glutine vitale/, "Glutine vitale"],
   [/^skyr/, "Skyr"], [/^tonno(?! surgelato)/, "Tonno"], [/^riso/, "Riso brillato"], [/^zucca/, "Zucca gialla"],
   [/^patate/, "Patate crude"], [/^amido di mais/, "Amido di mais"], [/^gorgonzola/, "Gorgonzola"], [/^noci/, "Noci secche"], [/^vino bianco/, "Vino bianco"], [/^minestrone/, "Minestrone surgelato"], [/^scalogno/, "Cipolla cruda"], [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
 ];
@@ -97,6 +99,8 @@ const INGREDIENT_RULES = [
 /** Indice del riferimento nutrizionale per un ingrediente, -1 se assente. */
 function matchIngredient(name, c) {
   const x = norm(name);
+  // Non confondere il pesce crudo/surgelato con il tonno in scatola.
+  if (/^tonno surgelato/.test(x)) return -1;
   const key = INGREDIENT_RULES.find(([r]) => r.test(x))?.[1];
   const byKey = c.findIndex(i => norm(i.name).startsWith(norm(key || name)));
   if (byKey >= 0) return byKey;
@@ -267,6 +271,11 @@ function parse(path, md, c) {
   } else if (path.includes("pasta-allo-scoglio")) {
     add("Misto con brodo (Arbi)", [group(0)], rows[0]);
     add("Misto mare (Selex)", [replace(group(0), /^misto allo scoglio/i, "Misto mare surgelato", "300 g")], rows[1]);
+  } else if (path.includes("minestrone-cannellini-olio-erbe")) {
+    const baseGroup = group(0);
+    add("Originale", [baseGroup], find(/^1 porzione$/));
+    const withCheese = {...baseGroup, items: baseGroup.items.concat(ingredient("Fiocchi di latte light, Exquisa HighPro", "500 g", c))};
+    add("Con fiocchi di latte light", [withCheese], find(/^1 porzione con fiocchi/), count, prep[0] + "\n\n5. Aggiungere 100 g di fiocchi di latte per porzione al servizio.", meal);
   } else if (path.includes("risotto-cremoso")) {
     const full = titled(group(0), ""), noParm = without(full, /^Parmigiano/i);
     const essential = titled(group(1), "");

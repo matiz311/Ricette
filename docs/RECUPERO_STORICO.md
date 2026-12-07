@@ -18,7 +18,7 @@ Pizza Caputo tradizionale e skyr, pizza proteica di ceci, varianti di chili, far
 
 ## Da verificare se si recuperano le risposte integrali
 
-- Impasto proteico senza farina di ceci con Philadelphia Protein e glutine vitale: verificare se già rappresentato come componente della scheda Caputo oppure se esiste una versione finale separata.
+- Le versioni del 6 dicembre con Philadelphia Protein, ceci/glutine vitale e Caputo/ceci/albume sono state recuperate e integrate come impasti della pizza componibile. La versione Philadelphia senza glutine vitale aggiunto completa le due dosi recuperate mantenendo gli altri ingredienti della versione precedente, esplicitamente come adattamento.
 - Idee di acquisto e pasti al supermercato con tonno, fiocchi di latte, contorni: distinguere le ricette complete dalle semplici raccomandazioni.
 - Spinaci crudi: domanda di conservazione/consumo, non una ricetta autonoma.
 

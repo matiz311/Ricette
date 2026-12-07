@@ -32,6 +32,7 @@ Ricetta recuperata dallo storico del progetto (14 novembre 2026).
 | --- | ---: | ---: | ---: | ---: |
 | Ricetta intera | 1964 | 213,8 | 82,5 | 73,4 |
 | 1 porzione | 393 | 42,8 | 16,5 | 14,7 |
+| 1 porzione con fiocchi di latte light | 463 | 47,2 | 29,0 | 15,0 |
 
 Ricalcolo con minestrone Conad 15 verdure come prodotto comparabile; erbe, aglio e spezie esclusi perché non pesati. Variante proteica originale: aggiungere 500 g complessivi di fiocchi di latte light (100 g per porzione), al servizio. Con Exquisa HighPro come riferimento aggiunge 70 kcal, 4,4 g di carboidrati, 12,5 g di proteine e 0,3 g di grassi per porzione: totale circa 463 kcal e 29 g di proteine.
 

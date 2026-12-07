@@ -77,6 +77,136 @@ Peso teorico complessivo 724–744 g con il lievito fresco, pari a 181–186 g p
 
 Valori calcolati con il lievito fresco; con quello secco le differenze sono trascurabili. Stime basate su Caputo Pizzeria (354 kcal, 72 g carboidrati, 12,5 g proteine, 1 g grassi per 100 g) e [skyr bianco Mila](https://www.mila.it/it/prodotti/skyr/skyr-bianco-5/) (53 kcal, 3,5 g carboidrati, 9,2 g proteine, 0,2 g grassi per 100 g), utilizzato come riferimento perché non è nota l’etichetta dello skyr comprato da Rossetto. Nessuna farina da spolvero conteggiata. L’impasto è arricchito di proteine, ma non è a basso contenuto di carboidrati.
 
+### Impasto proteico con Philadelphia Protein e glutine vitale
+
+**Piatto** · 4 porzioni (4 pizze individuali) · 20–30 min circa · Forno statico
+
+**Condimento consigliato:** Tonno e mozzarella leggera
+
+#### Ingredienti
+
+| Ingrediente | Quantità |
+| --- | ---: |
+| Farina 00 Caputo Pizzeria | 200 g |
+| Philadelphia Protein | 260 g |
+| Glutine vitale di frumento | 80 g |
+| Lievito istantaneo per salati | 8 g |
+| Sale fino | 4 g |
+| Olio extravergine di oliva | 8 g |
+| Acqua | q.b. |
+
+#### Preparazione
+
+1. Mescolare farina, eventuale glutine vitale, lievito istantaneo e sale; aggiungere Philadelphia e amalgamare per 2–3 minuti.
+2. Se necessario, aggiungere acqua 5 g alla volta, quindi dividere in 4 panetti e stendere a circa 24 cm.
+3. Preriscaldare il forno statico a 230 °C; precuocere 5–6 minuti, condire e cuocere ancora 5–8 minuti, controllando la doratura.
+
+#### Valori nutrizionali stimati
+
+| Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
+| --- | ---: | ---: | ---: | ---: |
+| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
+| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+
+Formula proposta il 6 dicembre 2026 per quattro pizze, senza farina di ceci. Valori ricalcolati dai riferimenti, inclusa un’etichetta comparabile per il lievito istantaneo; controllare dose e sale sulla confezione. L’olio è incorporato nell’impasto o utilizzato per stendere. Ricetta non confermata come collaudata.
+
+### Impasto con Philadelphia Protein senza glutine vitale aggiunto
+
+**Piatto** · 4 porzioni (4 pizze individuali) · 20–30 min circa · Forno statico
+
+**Condimento consigliato:** Tonno e mozzarella leggera
+
+#### Ingredienti
+
+| Ingrediente | Quantità |
+| --- | ---: |
+| Farina 00 Caputo Pizzeria | 280 g |
+| Philadelphia Protein | 260 g |
+| Lievito istantaneo per salati | 8 g |
+| Sale fino | 4 g |
+| Olio extravergine di oliva | 8 g |
+| Acqua | q.b. |
+
+#### Preparazione
+
+1. Mescolare farina, eventuale glutine vitale, lievito istantaneo e sale; aggiungere Philadelphia e amalgamare per 2–3 minuti.
+2. Se necessario, aggiungere acqua 5 g alla volta, quindi dividere in 4 panetti e stendere a circa 24 cm.
+3. Preriscaldare il forno statico a 230 °C; precuocere 5–6 minuti, condire e cuocere ancora 5–8 minuti, controllando la doratura.
+
+#### Valori nutrizionali stimati
+
+| Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
+| --- | ---: | ---: | ---: | ---: |
+| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
+| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+
+Variante del 6 dicembre: recuperate le quantità di Caputo (70 g per pizza) e Philadelphia (65 g per pizza). Per completare la scheda si sono mantenuti gli altri ingredienti e il procedimento dell’impasto precedente: adattamento da verificare, non trascrizione integrale. Contiene glutine naturale del frumento.
+
+### Impasto proteico di ceci e glutine vitale
+
+**Piatto** · 4 porzioni (4 pizze individuali) · 1–2 ore di lievitazione + preparazione e cottura · Forno statico
+
+**Condimento consigliato:** Tonno e mozzarella leggera
+
+#### Ingredienti
+
+| Ingrediente | Quantità |
+| --- | ---: |
+| Farina di ceci | 200 g |
+| Glutine vitale di frumento | 140 g |
+| Acqua | 280–320 g |
+| Olio extravergine di oliva | 16 g |
+| Lievito di birra secco | 4 g |
+| Sale fino | 8 g |
+
+#### Preparazione
+
+1. Unire farine, lievito e 280 g di acqua; aggiungere olio e sale. Aggiungere altra acqua fino a 320 g se necessario.
+2. Impastare 5–8 minuti e lasciare lievitare 1–2 ore a temperatura ambiente. Dividere in quattro porzioni, stendere.
+3. Precuocere 5 minuti in forno statico a 240 °C, condire e cuocere altri 5–7 minuti.
+
+#### Valori nutrizionali stimati
+
+| Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
+| --- | ---: | ---: | ---: | ---: |
+| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
+| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+
+Formula da una pizza del 6 dicembre, moltiplicata per quattro. La stima è ricalcolata sui riferimenti del ricettario; acqua secondo consistenza. Non contiene farine di frumento intere ma contiene glutine di frumento.
+
+### Impasto proteico Caputo, ceci e albume
+
+**Piatto** · 4 porzioni (4 pizze individuali) · 45–60 min + 3–4 ore in frigo · Forno statico
+
+**Condimento consigliato:** Tonno e mozzarella leggera
+
+#### Ingredienti
+
+| Ingrediente | Quantità |
+| --- | ---: |
+| Farina 00 Caputo Pizzeria | 200 g |
+| Farina di ceci | 100 g |
+| Albume d’uovo | 400 g |
+| Acqua | 20–80 g |
+| Lievito di birra fresco | 8 g |
+| Sale fino | 8 g |
+| Olio extravergine di oliva | 12 g |
+
+#### Preparazione
+
+1. Impastare farina, ceci, albume, lievito e acqua gradualmente; incorporare sale e olio.
+2. Far riposare 45–60 minuti a temperatura ambiente, poi 3–4 ore in frigorifero. Dividere in quattro basi e stendere con delicatezza.
+3. Preriscaldare il forno statico a 230 °C, precuocere 6–8 minuti, condire e cuocere altri 6–9 minuti.
+
+#### Valori nutrizionali stimati
+
+| Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
+| --- | ---: | ---: | ---: | ---: |
+| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
+| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+
+Formula recuperata del 6 dicembre per una pizza, moltiplicata per quattro; valori ricalcolati dai riferimenti. Il nome distingue la variante dalla scheda già presente della pizza di ceci e albume con pollo e funghi.
+
 ## Condimenti
 
 ### Margherita
@@ -164,6 +294,18 @@ Somma dell’impasto e del condimento, calcolata sulle ricette intere e divisa p
 | Skyr + margherita | 513 | 76,9 | 28,6 | 9,2 |
 | **Skyr + tonno, 30 g di tonno per pizza** | 519 | 76,3 | 35,8 | 6,9 |
 | **Skyr + tonno, 70 g di tonno per pizza** | 559 | 76,3 | 45,4 | 7,1 |
+| Philadelphia e glutine vitale + margherita | NaN | NaN | NaN | NaN |
+| **Philadelphia e glutine vitale + tonno 30 g** | NaN | NaN | NaN | NaN |
+| **Philadelphia e glutine vitale + tonno 70 g** | NaN | NaN | NaN | NaN |
+| Philadelphia senza glutine vitale aggiunto + margherita | NaN | NaN | NaN | NaN |
+| **Philadelphia senza glutine vitale aggiunto + tonno 30 g** | NaN | NaN | NaN | NaN |
+| **Philadelphia senza glutine vitale aggiunto + tonno 70 g** | NaN | NaN | NaN | NaN |
+| Ceci e glutine vitale + margherita | NaN | NaN | NaN | NaN |
+| **Ceci e glutine vitale + tonno 30 g** | NaN | NaN | NaN | NaN |
+| **Ceci e glutine vitale + tonno 70 g** | NaN | NaN | NaN | NaN |
+| Caputo, ceci e albume + margherita | NaN | NaN | NaN | NaN |
+| **Caputo, ceci e albume + tonno 30 g** | NaN | NaN | NaN | NaN |
+| **Caputo, ceci e albume + tonno 70 g** | NaN | NaN | NaN | NaN |
 
 L’impasto allo skyr riduce l’energia per porzione rispetto all’impasto tradizionale. Nessun olio aggiunto o farina da spolvero conteggiati oltre all’olio delle teglie. Per gli altri ingredienti si utilizzano i [riferimenti del ricettario](../../FONTI_NUTRIZIONALI.md).
 
