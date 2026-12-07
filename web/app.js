@@ -283,7 +283,7 @@ function renderList() {
     const items = filtered.filter(r => r.cat === c);
     return el("section", null, "group",
       el("h2", categoryName(c), "group-title", el("span", " " + items.length, "count")),
-      el("div", null, "grid", ...items.map(card)));
+      el("div", null, "grid", ...items.map(r => card(r))));
   }));
   const versions = filtered.reduce((s, r) => s + eligible(r).length, 0);
   $("status").textContent = filtered.length + " di " + state.recipes.length + " ricette" + (versions > filtered.length ? " · " + versions + " versioni consigliate" : "");
