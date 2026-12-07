@@ -33,6 +33,7 @@ Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il p
 | Ricetta | Pasto | Porzioni | kcal per porzione | Proteine per porzione |
 | --- | --- | ---: | ---: | ---: |
 | [Pizza fatta in casa con Caputo Pizzeria](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | Pranzo | 4 | 584 | 25 g |
+| [Pizza Caputo Pizzeria con skyr](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md#variante-proteica-con-300-g-di-skyr) | Pranzo / Cena | 4 | 519–559 | 36–45 g |
 | [Pizza proteica di ceci con tonno e cannellini](ricette/pizze-e-piadine/pizza-di-ceci-tonno-e-cannellini.md) | Pranzo | 1 | 580 | 74 g |
 | [Pizza proteica di ceci e albume con pollo e funghi](ricette/pizze-e-piadine/pizza-di-ceci-e-albume-con-pollo-e-funghi.md) | Cena | 1 | 503 | 51 g |
 | [Piadina di uova con tacchino e spinacino](ricette/pizze-e-piadine/piadina-di-uova-con-tacchino.md) | Cena | 1 | 382 | 55 g |
