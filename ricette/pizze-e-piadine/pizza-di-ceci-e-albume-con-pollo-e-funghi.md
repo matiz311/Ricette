@@ -4,6 +4,8 @@
 
 ## Ingredienti
 
+### Impasto
+
 | Ingrediente | Quantità |
 | --- | --- |
 | farina di frumento 00 | 50 g |
@@ -13,6 +15,11 @@
 | lievito di birra fresco | 2 g |
 | sale fino | 2 g |
 | olio extravergine di oliva | 3 g |
+
+### Condimento consigliato
+
+| Ingrediente | Quantità |
+| --- | --- |
 | petto di pollo crudo | 80 g |
 | mozzarella leggera, sgocciolata | 30 g |
 | passata di pomodoro | 80 g |

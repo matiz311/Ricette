@@ -4,6 +4,8 @@
 
 ## Ingredienti
 
+### Impasto
+
 | Ingrediente | Quantità |
 | --- | --- |
 | farina di ceci | 50 g |
@@ -12,6 +14,11 @@
 | olio extravergine di oliva | 4 g |
 | lievito di birra secco | 1 g |
 | sale fino | 2 g |
+
+### Condimento consigliato
+
+| Ingrediente | Quantità |
+| --- | --- |
 | tonno al naturale, sgocciolato | 100 g |
 | cannellini cotti, scolati | 50 g |
 | cipolla rossa | 25 g |
