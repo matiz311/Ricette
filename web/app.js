@@ -11,7 +11,8 @@
 
 const REPO = "https://github.com/matiz311/Ricette";
 const RAW = "https://raw.githubusercontent.com/matiz311/Ricette/main/";
-const STORAGE = "ricettario:v1:";
+const PREVIEW = /\/pr-preview\/pr-\d+\//.test(location.pathname);
+const STORAGE = "ricettario:v2:" + (PREVIEW ? location.pathname.replace(/index\.html$/, "") + ":" : "");
 const CATEGORIES = { "pasta": "Pasta", "risotti": "Risotti", "piatti-unici": "Piatti in padella", "pizze-e-piadine": "Pizze e piadine" };
 const LIMITS = { Colazione: 375, Pranzo: 600, Cena: 525 };
 const MACROS = [["Energia", "kcal", 0], ["Proteine", "g", 2], ["Carboidrati", "g", 1], ["Grassi", "g", 3]];
@@ -59,6 +60,7 @@ async function load(path) {
     const r = await fetch("./" + path);
     if (r.ok) { const s = await r.text(); if (s.trimStart().startsWith("#")) return s; }
   } catch { /* prova la copia remota */ }
+  if (PREVIEW) throw Error("File mancante nell’anteprima: " + path);
   const r = await fetch(RAW + path);
   if (!r.ok) throw Error(path);
   return r.text();
@@ -252,8 +254,7 @@ function range(vs, i) {
   return f(lo) + (Math.round(lo) === Math.round(hi) ? "" : "–" + f(hi));
 }
 
-function card(r) {
-  const vs = eligible(r);
+function card(r, vs = eligible(r)) {
   const a = el("a", null, "card");
   a.href = "#/r/" + r.slug + "?v=" + encodeURIComponent(vs[0].key);
   const meals = [...new Set(vs.map(v => v.m))].join(" · ");
@@ -384,7 +385,7 @@ function loadItems(ignoreSaved = false) {
   state.items = v.groups.flatMap((g, gi) => g.items.map(i => ({ ...i, g: gi, oldAmount: i.amount, oldProfile: i.profile, removed: false })));
   state.items.forEach((i, k) => { i.index = k; });
   const saved = ignoreSaved ? null : readSaved();
-  if (saved && saved.key === v.key && saved.items.length === state.items.length) {
+  if (saved && saved.key === v.key && Array.isArray(saved.items) && Array.isArray(saved.added) && saved.items.length === state.items.length && Number.isInteger(saved.servings) && saved.servings >= 1 && saved.servings <= 100) {
     state.servings = saved.servings;
     saved.items.forEach((s, k) => Object.assign(state.items[k], s));
     saved.added.forEach(a => state.items.push({ ...a, g: -1, index: -1, oldAmount: 0, oldProfile: -1, max: null, quantity: "q.b." }));
@@ -393,8 +394,12 @@ function loadItems(ignoreSaved = false) {
   draw();
 }
 
+function storageKey() {
+  return STORAGE + state.active.slug + ":" + state.original.key;
+}
+
 function readSaved() {
-  try { return JSON.parse(localStorage.getItem(STORAGE + state.active.slug)); } catch { return null; }
+  try { return JSON.parse(localStorage.getItem(storageKey())); } catch { return null; }
 }
 
 function isModified() {
@@ -404,7 +409,7 @@ function isModified() {
 
 function save() {
   try {
-    const key = STORAGE + state.active.slug;
+    const key = storageKey();
     if (!isModified()) { localStorage.removeItem(key); return; }
     const base = state.items.filter(i => i.index !== -1);
     localStorage.setItem(key, JSON.stringify({
@@ -579,7 +584,7 @@ function related() {
   const r = state.active;
   const others = state.recipes.filter(x => x !== r && x.cat === r.cat)
     .sort((a, b) => Math.max(...b.v.map(v => v.n[2])) - Math.max(...a.v.map(v => v.n[2])));
-  $("related").replaceChildren(...others.map(card));
+  $("related").replaceChildren(...others.map(r => card(r, r.v.filter(v => v.recommended))));
   $("sec-altre").hidden = !others.length;
 }
 
@@ -590,7 +595,7 @@ function setServings(n) {
 $("servings").oninput = () => setServings(Number($("servings").value));
 $("less").onclick = () => setServings(state.servings - 1);
 $("more").onclick = () => setServings(state.servings + 1);
-$("reset").onclick = () => { try { localStorage.removeItem(STORAGE + state.active.slug); } catch { } loadItems(true); };
+$("reset").onclick = () => { try { localStorage.removeItem(storageKey()); } catch { } loadItems(true); };
 $("add").onclick = () => {
   state.items.push({ name: "Ingrediente aggiunto", amount: 0, oldAmount: 0, unit: "g", max: null, quantity: "q.b.", profile: -1, oldProfile: -1, index: -1, g: -1 });
   draw();
