@@ -1,6 +1,6 @@
 # Nome della ricetta
 
-**Pranzo, cena o colazione** · Numero di porzioni · Tempo totale · Metodo di cottura
+**Piatto** · Numero di porzioni · Tempo totale · Metodo di cottura
 
 ## Ingredienti
 
@@ -30,7 +30,7 @@ Per la scheda salvata sotto `ricette/<categoria>/`, collega le [fonti nutriziona
 
 Per separare l’impasto dal condimento, usa le sezioni `## Impasti` e `## Condimenti`. Sotto ciascuna, ogni impasto o condimento ha una sottosezione `### Nome` con:
 
-- una riga di servizio, per esempio `**Cena** · Per 4 porzioni (4 pizze individuali)`, con lo stesso numero di porzioni per tutti i componenti;
+- una riga di servizio, per esempio `**Piatto** · Per 4 porzioni (4 pizze individuali)`, con lo stesso numero di porzioni per tutti i componenti;
 - `#### Ingredienti`, `#### Preparazione` e `#### Valori nutrizionali stimati`, con le righe `Ricetta intera (… porzioni)` e `1 porzione`;
 - solo per gli impasti, facoltativa: `**Condimento consigliato:** Nome del condimento`.
 

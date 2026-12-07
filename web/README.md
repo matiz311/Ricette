@@ -24,3 +24,5 @@ I file Markdown sono la fonte primaria; ogni nuova ricetta deve comparire nell'i
 - **Varianti con tabelle non standard** hanno un mapping esplicito in `parse()` di `web/model.js`: quando si modifica la loro struttura, aggiornare e verificare anche tale mapping.
 
 I valori iniziali sono quelli delle schede per porzione; le personalizzazioni applicano il delta nutrizionale dei riferimenti per 100 g/ml, senza sostituire i valori originali. Se un dato manca, non mostrare totali apparentemente completi. Le sostituzioni sono simulazioni, non adattamenti culinari verificati. Le modifiche restano in `localStorage` del browser e si annullano con «Ripristina la ricetta originale». Per ricette nuove, verificare titoli, ingredienti, porzioni, varianti e corrispondenze con FONTI_NUTRIZIONALI.md.
+
+Il catalogo è organizzato per tipologia di piatto, senza filtri o soglie distinte per pranzo e cena. Le ricette con stime storiche non ricalcolate lo dichiarano nella scheda.

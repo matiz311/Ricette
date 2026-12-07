@@ -61,5 +61,12 @@ Le etichette di prodotti diversi possono variare. Se usi un’altra marca, aggio
 | Uovo di gallina intero, senza guscio | 128 | 0 | 12,4 | 8,7 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/181100) |
 | Yogurt greco 0% | 54 | 3 | 10,3 | 0 | [FAGE, etichetta su Coop](https://prenotalaspesa.coopfirenze.it/uova-latte-e-latticini/yogurt-e-dessert/yogurt-greco/0100313350700.html) |
 | Zucchine crude | 16 | 1,7 | 1,5 | 0,1 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/005730) |
+| Patate crude | 72 | 16 | 2 | 0.1 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/006500) |
+| Amido di mais | 328 | 87 | 0.3 | 0 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/000300) |
+| Gorgonzola | 324 | 1 | 19.1 | 27.1 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/162400) |
+| Noci secche | 702 | 5.1 | 14.3 | 68.1 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/008570) |
+| Vino bianco, per 100 ml (approssimazione 100 g) | 70 | 0 | 0 | 0 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/405010) |
+| Minestrone surgelato, Conad 15 verdure | 52 | 8 | 2.5 | 0.6 | [Conad](https://spesaonline.conad.it/p/conad-minestrone-di-verdure-con-15-verdure-surgelato-1-kg--162027) |
+| Fiocchi di latte light, Exquisa HighPro | 70 | 4.4 | 12.5 | 0.3 | [Exquisa](https://www.exquisa.it/fiocchi/fiocchi-di-latte-light-highpro/) |
 
 Le due righe del misto mare servono come riferimenti per il preparato acquistato da Esselunga nella pasta allo scoglio.

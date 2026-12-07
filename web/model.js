@@ -9,7 +9,7 @@
 //   { path, slug, title, meta, intro, cat, md, v: [variante], parts? }
 // Struttura di una variante:
 //   { key, label, n: [kcal, carboidrati, proteine, grassi] per porzione,
-//     servings, m (pasto), recommended, notes,
+//     servings, m (etichetta di servizio), recommended, notes,
 //     groups: [{ title, role: "impasto" | "condimento" | "", recommended, items }],
 //     steps:  [{ title, md }],
 //     base?, top? (solo ricette componibili: indice impasto / condimento, -1 = nessuno) }
@@ -90,8 +90,8 @@ const INGREDIENT_RULES = [
   [/^philadelphia protein/, "Formaggio spalmabile Philadelphia Protein"], [/^pomodoro da insalata/, "Pomodori freschi"],
   [/^spinacino/, "Spinaci"], [/^mozzarella vaccina/, "Mozzarella vaccina"], [/^mozzarella leggera/, "Mozzarella leggera"],
   [/^lievito di birra fresco/, "Lievito di birra fresco"], [/^lievito di birra secco/, "Lievito di birra secco"],
-  [/^skyr/, "Skyr"], [/^tonno/, "Tonno"], [/^riso/, "Riso brillato"], [/^zucca/, "Zucca gialla"],
-  [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
+  [/^skyr/, "Skyr"], [/^tonno(?! surgelato)/, "Tonno"], [/^riso/, "Riso brillato"], [/^zucca/, "Zucca gialla"],
+  [/^patate/, "Patate crude"], [/^amido di mais/, "Amido di mais"], [/^gorgonzola/, "Gorgonzola"], [/^noci/, "Noci secche"], [/^vino bianco/, "Vino bianco"], [/^minestrone/, "Minestrone surgelato"], [/^scalogno/, "Cipolla cruda"], [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
 ];
 
 /** Indice del riferimento nutrizionale per un ingrediente, -1 se assente. */
@@ -217,7 +217,7 @@ function parseComposable(path, md, c, base) {
         n, servings: imp.servings,
         m: top ? top.meal : "Base",
         recommended: rec.includes(t) || (!rec.length && t === 0),
-        notes: top ? "" : "Solo impasto: aggiungi un condimento per completare il pasto.",
+        notes: top ? "" : "Solo impasto: aggiungi un condimento per completare la pizza.",
         groups,
         steps: [{ title: imp.title, md: imp.procedure }].concat(top ? [{ title: "Condimento: " + top.title, md: top.procedure }] : []),
       });
@@ -271,11 +271,11 @@ function parse(path, md, c) {
     const full = titled(group(0), ""), noParm = without(full, /^Parmigiano/i);
     const essential = titled(group(1), "");
     add("Philadelphia Protein e Parmigiano", [full], rows[0]);
-    add("Senza Parmigiano · 100 g Protein", [noParm], find(/Senza Parmigiano.*100 g/), 1, prep[0], "Pranzo", "Omettere Parmigiano, mantecare con Philadelphia Protein e acqua.");
-    add("Senza Parmigiano · 140 g Protein", [replace(noParm, /Philadelphia Protein/i, "Philadelphia Protein", "140 g")], find(/Senza Parmigiano.*140 g/), 1, prep[0], "Pranzo", "Omettere Parmigiano, usare 140 g di Philadelphia Protein.");
+    add("Senza Parmigiano · 100 g Protein", [noParm], find(/Senza Parmigiano.*100 g/), 1, prep[0], "Piatto", "Omettere Parmigiano, mantecare con Philadelphia Protein e acqua.");
+    add("Senza Parmigiano · 140 g Protein", [replace(noParm, /Philadelphia Protein/i, "Philadelphia Protein", "140 g")], find(/Senza Parmigiano.*140 g/), 1, prep[0], "Piatto", "Omettere Parmigiano, usare 140 g di Philadelphia Protein.");
     add("Essenziale · burro", [without(essential, /^Guanciale/i)], find(/Solo riso/), 1, prep[1]);
     add("Essenziale · burro e guanciale", [essential], find(/Con anche/), 1, prep[1]);
-    add("Philadelphia Light · 3 persone", [titled(group(2), "")], find(/Una porzione/), 3, prep[0], "Pranzo", "Usare Philadelphia Light al posto di Protein.");
+    add("Philadelphia Light · 3 persone", [titled(group(2), "")], find(/Una porzione/), 3, prep[0], "Piatto", "Usare Philadelphia Light al posto di Protein.");
   } else {
     const nt = t.filter(x => x.head.some(y => /Energia/.test(y)));
     if (nt.length > 1) throw Error("Varianti non standard: aggiornare il mapping in web/model.js per " + path);

@@ -13,15 +13,14 @@ const REPO = "https://github.com/matiz311/Ricette";
 const RAW = "https://raw.githubusercontent.com/matiz311/Ricette/main/";
 const PREVIEW = /\/pr-preview\/pr-\d+\//.test(location.pathname);
 const STORAGE = "ricettario:v2:" + (PREVIEW ? location.pathname.replace(/index\.html$/, "") + ":" : "");
-const CATEGORIES = { "pasta": "Pasta", "risotti": "Risotti", "piatti-unici": "Piatti in padella", "pizze-e-piadine": "Pizze e piadine" };
-const LIMITS = { Colazione: 375, Pranzo: 600, Cena: 525 };
+const CATEGORIES = { "pasta": "Pasta", "risotti": "Risotti", "piatti-unici": "Piatti in padella", "al-forno": "Piatti al forno", "zuppe": "Zuppe e minestre", "pizze-e-piadine": "Pizze e piadine" };
 const MACROS = [["Energia", "kcal", 0], ["Proteine", "g", 2], ["Carboidrati", "g", 1], ["Grassi", "g", 3]];
 
 const $ = id => document.getElementById(id);
 
 const state = {
   recipes: [], profiles: [],
-  filters: { q: "", cat: "", meal: "", protein: false, sort: "title" },
+  filters: { q: "", cat: "", protein: false, sort: "title" },
   active: null,     // ricetta aperta
   original: null,   // variante selezionata, valori della scheda
   items: [],        // ingredienti modificabili
@@ -217,8 +216,8 @@ document.addEventListener("click", e => {
 
 /** Versioni consigliate che rispettano i filtri. */
 function eligible(r) {
-  const { meal, protein } = state.filters;
-  return r.v.filter(v => v.recommended && (!meal || v.m.includes(meal)) && (!protein || v.n[2] >= 30));
+  const { protein } = state.filters;
+  return r.v.filter(v => v.recommended && (!protein || v.n[2] >= 30));
 }
 
 function buildFilters() {
@@ -236,14 +235,6 @@ function buildFilters() {
     chip("", "Tutte · " + state.recipes.length),
     ...Object.keys(CATEGORIES).filter(k => counts[k]).concat(Object.keys(counts).filter(k => !CATEGORIES[k]))
       .map(k => chip(k, categoryName(k) + " · " + counts[k])));
-  const meals = ["Pranzo", "Cena", "Colazione"].filter(m => state.recipes.some(r => r.v.some(v => v.m.includes(m))));
-  $("meal-seg").replaceChildren(...[["", "Tutti i pasti"], ...meals.map(m => [m, m])].map(([value, label]) => {
-    const b = el("button", label);
-    b.type = "button";
-    b.setAttribute("aria-pressed", f.meal === value);
-    b.onclick = () => { f.meal = value; buildFilters(); renderList(); };
-    return b;
-  }));
   $("protein").checked = f.protein;
   $("sort").value = f.sort;
   $("search").value = f.q;
@@ -257,11 +248,11 @@ function range(vs, i) {
 function card(r, vs = eligible(r)) {
   const a = el("a", null, "card");
   a.href = "#/r/" + r.slug + "?v=" + encodeURIComponent(vs[0].key);
-  const meals = [...new Set(vs.map(v => v.m))].join(" · ");
+  const category = categoryName(r.cat);
   const kinds = r.parts ? r.parts.impasti.length + " impasti · " + r.parts.condimenti.length + " condimenti"
     : r.v.length > 1 ? r.v.length + " versioni" : "";
   a.append(
-    el("span", meals, "card-meal"),
+    el("span", category, "card-meal"),
     el("strong", r.title, "card-title"),
     el("span", null, "card-nums",
       el("span", range(vs, 0) + " kcal"),
@@ -287,14 +278,14 @@ function renderList() {
   }));
   const versions = filtered.reduce((s, r) => s + eligible(r).length, 0);
   $("status").textContent = filtered.length + " di " + state.recipes.length + " ricette" + (versions > filtered.length ? " · " + versions + " versioni consigliate" : "");
-  $("clear").hidden = !(f.q || f.cat || f.meal || f.protein);
+  $("clear").hidden = !(f.q || f.cat || f.protein);
   if (!filtered.length) $("recipes").append(el("p", "Nessuna ricetta corrisponde ai filtri.", "empty"));
 }
 
 $("search").addEventListener("input", e => { state.filters.q = e.target.value; renderList(); });
 $("sort").addEventListener("input", e => { state.filters.sort = e.target.value; renderList(); });
 $("protein").addEventListener("input", e => { state.filters.protein = e.target.checked; renderList(); });
-$("clear").onclick = () => { Object.assign(state.filters, { q: "", cat: "", meal: "", protein: false }); buildFilters(); renderList(); };
+$("clear").onclick = () => { Object.assign(state.filters, { q: "", cat: "", protein: false }); buildFilters(); renderList(); };
 document.addEventListener("keydown", e => {
   if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
     e.preventDefault();
@@ -368,8 +359,8 @@ function selectVariant(v) {
   const r = state.active;
   // Etichette di servizio.
   const meta = r.parts
-    ? [v.m === "Base" ? "Solo impasto" : v.m, v.servings + " porzioni", ...r.parts.impasti[v.base].meta.split(" · ").slice(2)]
-    : r.meta.split(" · ");
+    ? [v.m === "Base" ? "Solo impasto" : "Piatto", v.servings + " porzioni", ...r.parts.impasti[v.base].meta.split(" · ").slice(2)]
+    : r.meta.split(" · ").map((t, i) => i === 0 && /pranzo|cena/i.test(t) ? "Piatto" : t);
   $("badges").replaceChildren(...meta.filter(Boolean).map((t, i) => el("li", t, i === 0 ? "badge strong" : "badge")));
   if (v.recommended && r.parts) $("badges").append(el("li", "★ Abbinamento consigliato", "badge rec"));
   chooser();
@@ -540,18 +531,7 @@ function update() {
     el("small", label),
     el("b", bad ? "—" : (i ? fmt(n[i]) : kcal(n[i])) + " " + unit),
     el("small", bad ? "calcolo incompleto" : "totale " + (i ? fmt(n[i] * state.servings) : kcal(n[i] * state.servings)) + " " + unit))));
-  // Limiti del pasto
-  const meals = Object.keys(LIMITS).filter(m => o.m.includes(m));
-  $("limits").replaceChildren(...(bad ? [] : meals.map(m => {
-    const lim = LIMITS[m], pct = Math.min(100, n[0] / lim * 100), over = n[0] > lim;
-    const bar = el("div", null, "meter" + (over ? " over" : ""), el("span"));
-    bar.firstChild.style.width = pct + "%";
-    bar.setAttribute("role", "img");
-    bar.setAttribute("aria-label", "Limite " + m + " " + Math.round(pct) + "%");
-    return el("div", null, "limit",
-      el("small", m + ": " + kcal(n[0]) + " di " + lim + " kcal · " + (over ? "oltre di " + kcal(n[0] - lim) : "margine " + kcal(lim - n[0]))),
-      bar);
-  })));
+  $("limits").replaceChildren();
   const modified = isModified();
   $("notice").textContent = [o.notes, bad ? "Valori non calcolabili per: " + issues.join(", ") + "." : "",
     modified && state.items.some(i => i.removed || i.profile !== i.oldProfile || i.index === -1) ? "Ricetta personalizzata: verifica il procedimento." : ""].filter(Boolean).join(" ");
