@@ -53,6 +53,7 @@ Le etichette di prodotti diversi possono variare. Se usi un’altra marca, aggio
 | Rucola fresca | 30 | 3,9 | 2,6 | 0,3 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/005460) |
 | Scamorza bianca | 296 | 0,8 | 21,6 | 22,9 | [Puglialat](https://www.puglialat.it/schede/puglialat_scamorza.pdf) |
 | Senape di Digione | 150 | 3,5 | 7 | 11 | [Maille](https://fr.maille.com/products/moutarde-de-dijon-loriginale-215-g) |
+| Skyr bianco naturale (Mila, riferimento comparabile) | 53 | 3,5 | 9,2 | 0,2 | [Mila](https://www.mila.it/it/prodotti/skyr/skyr-bianco-5/) |
 | Spinaci crudi | 35 | 2,9 | 3,4 | 0,7 | [CREA](https://www.alimentinutrizione.it/tabelle-nutrizionali/005700) |
 | Strozzapreti senza glutine freschi | 280 | 62 | 5,2 | 1 | [Farabella](https://www.farabella.it/prodotti/pasta-senza-glutine/i-regionali/pasta-strozzapreti-senza-glutine-i-regionali/) |
 | Tofu al naturale | 131 | 0,5 | 15 | 7,6 | [Taifun](https://www.taifun-tofu.de/it/prodotti/tofu-naturale) |
