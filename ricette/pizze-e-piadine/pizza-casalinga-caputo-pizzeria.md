@@ -105,8 +105,8 @@ Valori calcolati con il lievito fresco; con quello secco le differenze sono tras
 
 | Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
 | --- | ---: | ---: | ---: | ---: |
-| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
-| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+| Ricetta intera (4 panetti) | 1341 | 161,5 | 122,2 | 19,6 |
+| 1 porzione senza condimento | 335 | 40,4 | 30,5 | 4,9 |
 
 Formula proposta il 6 dicembre 2026 per quattro pizze, senza farina di ceci. Valori ricalcolati dai riferimenti, inclusa un’etichetta comparabile per il lievito istantaneo; controllare dose e sale sulla confezione. L’olio è incorporato nell’impasto o utilizzato per stendere. Ricetta non confermata come collaudata.
 
@@ -137,8 +137,8 @@ Formula proposta il 6 dicembre 2026 per quattro pizze, senza farina di ceci. Val
 
 | Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
 | --- | ---: | ---: | ---: | ---: |
-| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
-| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+| Ricetta intera (4 panetti) | 1309 | 215,5 | 64,2 | 17,4 |
+| 1 porzione senza condimento | 327 | 53,9 | 16,0 | 4,3 |
 
 Variante del 6 dicembre: recuperate le quantità di Caputo (70 g per pizza) e Philadelphia (65 g per pizza). Per completare la scheda si sono mantenuti gli altri ingredienti e il procedimento dell’impasto precedente: adattamento da verificare, non trascrizione integrale. Contiene glutine naturale del frumento.
 
@@ -169,8 +169,8 @@ Variante del 6 dicembre: recuperate le quantità di Caputo (70 g per pizza) e Ph
 
 | Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
 | --- | ---: | ---: | ---: | ---: |
-| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
-| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+| Ricetta intera (4 panetti) | 1430 | 101,2 | 162,7 | 34,1 |
+| 1 porzione senza condimento | 357 | 25,3 | 40,7 | 8,5 |
 
 Formula da una pizza del 6 dicembre, moltiplicata per quattro. La stima è ricalcolata sui riferimenti del ricettario; acqua secondo consistenza. Non contiene farine di frumento intere ma contiene glutine di frumento.
 
@@ -202,8 +202,8 @@ Formula da una pizza del 6 dicembre, moltiplicata per quattro. La stima è rical
 
 | Quantità | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
 | --- | ---: | ---: | ---: | ---: |
-| Ricetta intera (4 panetti) | NaN | NaN | NaN | NaN |
-| 1 porzione senza condimento | NaN | NaN | NaN | NaN |
+| Ricetta intera (4 panetti) | 1353 | 191,1 | 89,8 | 20,3 |
+| 1 porzione senza condimento | 338 | 47,8 | 22,4 | 5,1 |
 
 Formula recuperata del 6 dicembre per una pizza, moltiplicata per quattro; valori ricalcolati dai riferimenti. Il nome distingue la variante dalla scheda già presente della pizza di ceci e albume con pollo e funghi.
 
@@ -294,18 +294,18 @@ Somma dell’impasto e del condimento, calcolata sulle ricette intere e divisa p
 | Skyr + margherita | 513 | 76,9 | 28,6 | 9,2 |
 | **Skyr + tonno, 30 g di tonno per pizza** | 519 | 76,3 | 35,8 | 6,9 |
 | **Skyr + tonno, 70 g di tonno per pizza** | 559 | 76,3 | 45,4 | 7,1 |
-| Philadelphia e glutine vitale + margherita | NaN | NaN | NaN | NaN |
-| **Philadelphia e glutine vitale + tonno 30 g** | NaN | NaN | NaN | NaN |
-| **Philadelphia e glutine vitale + tonno 70 g** | NaN | NaN | NaN | NaN |
-| Philadelphia senza glutine vitale aggiunto + margherita | NaN | NaN | NaN | NaN |
-| **Philadelphia senza glutine vitale aggiunto + tonno 30 g** | NaN | NaN | NaN | NaN |
-| **Philadelphia senza glutine vitale aggiunto + tonno 70 g** | NaN | NaN | NaN | NaN |
-| Ceci e glutine vitale + margherita | NaN | NaN | NaN | NaN |
-| **Ceci e glutine vitale + tonno 30 g** | NaN | NaN | NaN | NaN |
-| **Ceci e glutine vitale + tonno 70 g** | NaN | NaN | NaN | NaN |
-| Caputo, ceci e albume + margherita | NaN | NaN | NaN | NaN |
-| **Caputo, ceci e albume + tonno 30 g** | NaN | NaN | NaN | NaN |
-| **Caputo, ceci e albume + tonno 70 g** | NaN | NaN | NaN | NaN |
+| Philadelphia e glutine vitale + margherita | 454 | 42,6 | 39,6 | 13,0 |
+| **Philadelphia e glutine vitale + tonno 30 g** | 459 | 42,1 | 46,8 | 10,6 |
+| **Philadelphia e glutine vitale + tonno 70 g** | 500 | 42,1 | 56,4 | 10,8 |
+| Philadelphia senza glutine vitale aggiunto + margherita | 446 | 56,1 | 25,1 | 12,4 |
+| **Philadelphia senza glutine vitale aggiunto + tonno 30 g** | 451 | 55,6 | 32,3 | 10,1 |
+| **Philadelphia senza glutine vitale aggiunto + tonno 70 g** | 492 | 55,6 | 41,9 | 10,3 |
+| Ceci e glutine vitale + margherita | 476 | 27,6 | 49,7 | 16,6 |
+| **Ceci e glutine vitale + tonno 30 g** | 482 | 27,0 | 56,9 | 14,3 |
+| **Ceci e glutine vitale + tonno 70 g** | 522 | 27,0 | 66,5 | 14,5 |
+| Caputo, ceci e albume + margherita | 457 | 50,0 | 31,5 | 13,2 |
+| **Caputo, ceci e albume + tonno 30 g** | 463 | 49,5 | 38,7 | 10,8 |
+| **Caputo, ceci e albume + tonno 70 g** | 503 | 49,5 | 48,3 | 11,0 |
 
 L’impasto allo skyr riduce l’energia per porzione rispetto all’impasto tradizionale. Nessun olio aggiunto o farina da spolvero conteggiati oltre all’olio delle teglie. Per gli altri ingredienti si utilizzano i [riferimenti del ricettario](../../FONTI_NUTRIZIONALI.md).
 

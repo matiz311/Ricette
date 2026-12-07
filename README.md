@@ -44,10 +44,10 @@ Nelle pizze l’impasto e il condimento sono separati: ogni impasto indica il co
 | --- | ---: | ---: | ---: |
 | [Pizza Caputo Pizzeria, impasto tradizionale + margherita consigliata](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md#impasto-tradizionale-al-65-di-idratazione) | 4 | 584 | 25 g |
 | [Pizza Caputo Pizzeria, impasto con skyr + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md#impasto-proteico-con-skyr) | 4 | 519–559 | 36–45 g |
-| [Pizza, Philadelphia e glutine vitale + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | NaN–NaN | NaN–NaN g |
-| [Pizza, Philadelphia senza glutine vitale aggiunto + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | NaN–NaN | NaN–NaN g |
-| [Pizza, Ceci e glutine vitale + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | NaN–NaN | NaN–NaN g |
-| [Pizza, Caputo, ceci e albume + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | NaN–NaN | NaN–NaN g |
+| [Pizza, Philadelphia e glutine vitale + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | 459–500 | 46,8–56,4 g |
+| [Pizza, Philadelphia senza glutine vitale aggiunto + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | 451–492 | 32,3–41,9 g |
+| [Pizza, Ceci e glutine vitale + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | 482–522 | 56,9–66,5 g |
+| [Pizza, Caputo, ceci e albume + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | 463–503 | 38,7–48,3 g |
 | [Pizza proteica di ceci con tonno e cannellini](ricette/pizze-e-piadine/pizza-di-ceci-tonno-e-cannellini.md) | 1 | 580 | 74 g |
 | [Pizza proteica di ceci e albume con pollo e funghi](ricette/pizze-e-piadine/pizza-di-ceci-e-albume-con-pollo-e-funghi.md) | 1 | 503 | 51 g |
 | [Piadina di uova con tacchino e spinacino](ricette/pizze-e-piadine/piadina-di-uova-con-tacchino.md) | 1 | 382 | 55 g |
