@@ -6,6 +6,12 @@ Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il p
 
 [Apri il ricettario su GitHub Pages](https://matiz311.github.io/Ricette/): ricerca, filtri per categoria, una pagina per ogni ricetta con link condivisibile, scelta di impasto e condimento per le pizze, porzioni, sostituzione degli ingredienti con ricalcolo dei valori e passaggi da spuntare durante la preparazione. Le personalizzazioni restano salvate nel browser; il pulsante «Modifica la scheda» apre il file Markdown su GitHub. Il sito legge direttamente le schede Markdown indicizzate qui sotto e le fonti nutrizionali.
 
+### Anteprime delle pull request
+
+**[Apri l’indice delle anteprime PR](https://matiz311.github.io/Ricette/pr-preview/)** per provare le modifiche ancora in revisione, prima del merge su `main`. L'indice si aggiorna automaticamente a ogni pubblicazione di GitHub Pages; le anteprime delle PR chiuse vengono rimosse.
+
+[Documentazione delle anteprime](docs/PAGES_PREVIEWS.md).
+
 ## Indice
 
 ### Pasta
