@@ -94,8 +94,8 @@ const FOOD_CLASSES = [
   ["Grassi", "Frutta secca e semi", /\b(noci|mandorle|nocciole|pistacchi|semi)\b/],
   ["Grassi", "Olive", /\b(olive)\b/],
   ["Verdure e fibre", "Funghi", /\b(funghi|champignon)\b/],
-  ["Verdure e fibre", "Verdure e ortaggi", /\b(aglio|broccoli|carot[ae]|cipoll[ae]|scalogno|peperon[ei]|pomodor[oi]|passata|spinaci|spinacino|rucola|zucca|zucchin[ae]|minestrone|sedano|insalata)\b/],
-  ["Condimenti e altri", "Erbe e spezie", /\b(basilico|cumino|origano|paprika|pepe|peperoncino|prezzemolo|rosmarino|erbe|spezie|timo|noce moscata)\b/],
+  ["Verdure e fibre", "Verdure e ortaggi", /\b(aglio|broccoli|carot[ae]|cipoll[ae]|scalogno|peperon[ei]|pomodor[oi]|pomodorini|passata|spinaci|spinacino|rucola|zucca|zucchin[ae]|minestrone|sedano|insalata)\b/],
+  ["Condimenti e altri", "Erbe e spezie", /\b(basilico|cumino|origano|paprika|pepe|peperoncino|prezzemolo|rosmarino|erbe|spezie|timo|alloro|salvia|noce moscata)\b/],
   ["Condimenti e altri", "Salse e insaporitori", /\b(besciamella|senape|capperi|dashi|brodo|limone|aceto|salsa)\b/],
   ["Condimenti e altri", "Lieviti", /\b(lievito)\b/],
   ["Condimenti e altri", "Liquidi di cottura", /\b(acqua|vino)\b/],
@@ -149,14 +149,15 @@ const INGREDIENT_RULES = [
   [/^spinacino/, "Spinaci"], [/^mozzarella vaccina/, "Mozzarella vaccina"], [/^mozzarella leggera/, "Mozzarella leggera"],
   [/^lievito di birra fresco/, "Lievito di birra fresco"], [/^lievito di birra secco/, "Lievito di birra secco"], [/^lievito istantaneo/, "Lievito istantaneo per salati"], [/^glutine vitale/, "Glutine vitale"],
   [/^skyr/, "Skyr"], [/^tonno(?! surgelato)/, "Tonno"], [/^riso/, "Riso brillato"], [/^zucca/, "Zucca gialla"],
-  [/^patate/, "Patate crude"], [/^amido di mais/, "Amido di mais"], [/^gorgonzola/, "Gorgonzola"], [/^noci/, "Noci secche"], [/^vino bianco/, "Vino bianco"], [/^minestrone/, "Minestrone surgelato"], [/^scalogno/, "Cipolla cruda"], [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
+  [/^cipolla/, "Cipolla cruda"], [/^philadelphia light/, "Philadelphia Light"], [/^prezzemolo/, "Prezzemolo"], [/^paprika/, "Paprika"], [/^scamorza bianca/, "Scamorza bianca"], [/^pomodorini/, "Pomodori freschi"], [/^patate/, "Patate crude"], [/^amido di mais/, "Amido di mais"], [/^gorgonzola/, "Gorgonzola"], [/^noci/, "Noci secche"], [/^vino bianco/, "Vino bianco"], [/^minestrone/, "Minestrone surgelato"], [/^scalogno/, "Cipolla cruda"], [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
 ];
 
 /** Indice del riferimento nutrizionale per un ingrediente, -1 se assente. */
 function matchIngredient(name, c) {
   const x = norm(name);
   // Non confondere il pesce crudo/surgelato con il tonno in scatola.
-  if (/^tonno surgelato/.test(x)) return -1;
+  if (/^tonno surgelato|^hamburger|^burger|^luganega|^salmone|^pane integrale|^scamorza affumicata/.test(x)) return -1;
+  if (/^(paprika|aglio|limone)[,;].*\b(sale|rosmarino|paprika|aglio)\b/.test(x)) return -1;
   const key = INGREDIENT_RULES.find(([r]) => r.test(x))?.[1];
   const byKey = c.findIndex(i => norm(i.name).startsWith(norm(key || name)));
   if (byKey >= 0) return byKey;

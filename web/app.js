@@ -624,7 +624,7 @@ function editRow(i, factor) {
   const sel = el("select");
   sel.setAttribute("aria-label", "Sostituisci " + i.name);
   const reference = p[i.oldProfile] || p[i.profile];
-  const candidates = p.map((x,j)=>[j,x]).filter(([j,x])=> j === i.oldProfile || compatibleProfile(i.name,i.unit,x));
+  const candidates = i.oldProfile === -1 && i.index !== -1 ? [] : p.map((x,j)=>[j,x]).filter(([j,x])=> j === i.oldProfile || compatibleProfile(i.name,i.unit,x));
   const opts = candidates.sort((a,b)=> (b[0]===i.oldProfile)-(a[0]===i.oldProfile) || b[1].n[2]-a[1].n[2]);
   if (i.profile === -1) { const opt = el("option", "Nessun riferimento disponibile"); opt.value="-1"; sel.append(opt); }
   for (const [j,x] of opts) {
@@ -965,6 +965,7 @@ function setMenu(id, patch) {
 function removeFromMenu(id) {
   const before = menu();
   store.set(menuKey(), before.filter(x => x.id !== id));
+  store.set(shopKey(), null);
   updateBadges();
   renderMenu();
   toast("Rimossa dal menu", ["Annulla", () => { store.set(menuKey(), before); updateBadges(); renderMenu(); }]);
@@ -972,6 +973,7 @@ function removeFromMenu(id) {
 $("menu-clear").onclick = () => {
   const before = menu();
   store.set(menuKey(), []);
+  store.set(shopKey(), null);
   updateBadges();
   renderMenu();
   toast("Menu svuotato", ["Annulla", () => { store.set(menuKey(), before); updateBadges(); renderMenu(); }]);
