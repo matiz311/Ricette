@@ -1,0 +1,40 @@
+name: Pubblica ricettario
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepara sito statico
+        run: |
+          mkdir -p _site
+          cp index.html README.md FONTI_NUTRIZIONALI.md .nojekyll _site/
+          cp -R web ricette _site/
+          test -s _site/index.html
+          test -s _site/web/app.js
+          test -s _site/web/model.js
+          test -s _site/web/style.css
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Pubblica su GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
