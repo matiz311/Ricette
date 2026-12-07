@@ -34,3 +34,7 @@ I file Markdown sono la fonte primaria; ogni nuova ricetta deve comparire nell'i
 - **Varianti con tabelle non standard** hanno un mapping esplicito in `parse()` di `web/model.js`: quando si modifica la loro struttura, aggiornare e verificare anche tale mapping.
 
 I valori iniziali sono quelli delle schede per porzione; le personalizzazioni applicano il delta nutrizionale dei riferimenti per 100 g/ml, senza sostituire i valori originali. Se un dato manca, non mostrare totali apparentemente completi. Le sostituzioni sono simulazioni, non adattamenti culinari verificati. Le modifiche si annullano con «Ripristina originale» nella modalità Personalizza. Per ricette nuove, verificare titoli, ingredienti, porzioni, varianti e corrispondenze con FONTI_NUTRIZIONALI.md.
+
+### Classificazione e menu
+
+Gli ingredienti sono raggruppati per macrofamiglia funzionale e categoria (es. Proteine → Carne, Pesce, Uova; Carboidrati → Farine, Pasta, Pane). Non è una classificazione del macronutriente predominante. Le sostituzioni richiedono la stessa categoria e unità; gli ingredienti senza riferimento non possono essere sostituiti con valori affidabili. Per aggiungere alimenti si usa il catalogo classificato. La lista della spesa si basa sulle porzioni da consumare e viene raggruppata nello stesso modo. Il menu e le spunte sono salvati per data locale, senza assegnazione a pasti. Il manifest non implica disponibilità offline.

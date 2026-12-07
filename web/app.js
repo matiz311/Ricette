@@ -22,12 +22,12 @@ const CATEGORIES = {
   "risotti": { name: "Risotti", emoji: "🍚" },
   "piatti-unici": { name: "In padella", emoji: "🍳" },
   "pizze-e-piadine": { name: "Pizze e piadine", emoji: "🍕" },
+  "zuppe": { name: "Zuppe e minestre", emoji: "🥣" },
+  "al-forno": { name: "Al forno", emoji: "🍲" },
 };
 // Illustrazione di ogni ricetta, scelta dal nome del file.
 const EMOJI = [[/pizza/, "🍕"], [/piadina/, "🌯"], [/risotto|zucca/, "🎃"], [/scoglio/, "🦐"], [/chili/, "🌶️"],
   [/tofu-mediterraneo/, "🫒"], [/tacchino/, "🥦"], [/borlotti/, "🫘"], [/farfalle|strozzapreti|pasta/, "🍝"]];
-const LIMITS = { Colazione: 375, Pranzo: 600, Cena: 525 };
-const MEALS = ["Colazione", "Pranzo", "Cena", "Spuntino"];
 // [etichetta, unità, indice nei valori n = [kcal, carboidrati, proteine, grassi], colore]
 const MACROS = [["Proteine", "g", 2, "prot"], ["Carboidrati", "g", 1, "carb"], ["Grassi", "g", 3, "fat"]];
 
@@ -36,7 +36,7 @@ const $ = id => document.getElementById(id);
 const state = {
   recipes: [], profiles: [],
   target: [1500, 110, 91, 73],   // riferimenti giornalieri, letti dal README se presenti
-  filters: { q: "", cat: "", meal: "", protein: false, sort: "title" },
+  filters: { q: "", cat: "", protein: false, sort: "title" },
   active: null, original: null, items: [], servings: 1, editing: false, tab: "ingredienti",
   homeScroll: 0, comments: null,
 };
@@ -57,7 +57,17 @@ const store = {
   },
 };
 const favorites = () => new Set(store.get("preferiti", []));
-const menu = () => { const m = store.get("menu", []); return Array.isArray(m) ? m : []; };
+const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
+const menuKey = () => "menu:" + today();
+const shopKey = () => "spesa:" + today();
+const menu = () => {
+  let m = store.get(menuKey(), null);
+  if (m === null) {
+    m = store.get("menu", []);
+    if (Array.isArray(m) && m.length) { store.set(menuKey(), m); store.set("menu", null); }
+  }
+  return Array.isArray(m) ? m : [];
+};
 
 // ---------------------------------------------------------------------------
 // Utilità
@@ -91,7 +101,6 @@ const categoryName = cat => CATEGORIES[cat]?.name || cat.replaceAll("-", " ");
 const emojiOf = r => EMOJI.find(([re]) => re.test(r.slug))?.[1] || CATEGORIES[r.cat]?.emoji || "🍽️";
 const recipeUrl = (r, key) => "#/r/" + r.slug + (key !== undefined ? "?v=" + encodeURIComponent(key) : "");
 const absoluteUrl = hash => location.href.split("#")[0] + hash;
-const nowMeal = () => { const h = new Date().getHours(); return h < 11 ? "Colazione" : h < 16 ? "Pranzo" : "Cena"; };
 
 /** Carica un file dal sito; fuori da un'anteprima, se manca usa GitHub. */
 async function load(path) {
@@ -315,8 +324,8 @@ document.addEventListener("click", e => {
 
 /** Versioni consigliate che rispettano i filtri. */
 function eligible(r, filters = state.filters) {
-  const { meal, protein } = filters;
-  return r.v.filter(v => v.recommended && (!meal || v.m.includes(meal)) && (!protein || v.n[2] >= 30));
+  const { protein } = filters;
+  return r.v.filter(v => v.recommended && (!protein || v.n[2] >= 30));
 }
 
 function chip(label, pressed, onclick) {
@@ -334,13 +343,10 @@ function buildFilters() {
     chip("✨ Tutte", !f.cat, () => { f.cat = ""; buildFilters(); renderHome(); }),
     ...cats.map(k => chip((CATEGORIES[k]?.emoji || "🍽️") + " " + categoryName(k), f.cat === k,
       () => { f.cat = f.cat === k ? "" : k; buildFilters(); renderHome(); })));
-  const meals = ["Pranzo", "Cena", "Colazione"].filter(m => state.recipes.some(r => r.v.some(v => v.m.includes(m))));
   $("filter-chips").replaceChildren(
-    ...meals.map(m => chip(m === "Pranzo" ? "☀️ Pranzo" : m === "Cena" ? "🌙 Cena" : "☕ Colazione", f.meal === m,
-      () => { f.meal = f.meal === m ? "" : m; buildFilters(); renderHome(); })),
     chip("💪 30 g+ proteine", f.protein, () => { f.protein = !f.protein; buildFilters(); renderHome(); }),
-    ...(f.q || f.cat || f.meal || f.protein ? [button("Azzera", "chip clear", () => {
-      Object.assign(f, { q: "", cat: "", meal: "", protein: false }); $("search").value = ""; buildFilters(); renderHome();
+    ...(f.q || f.cat || f.protein ? [button("Azzera", "chip clear", () => {
+      Object.assign(f, { q: "", cat: "", protein: false }); $("search").value = ""; buildFilters(); renderHome();
     })] : []));
   $("sort").value = f.sort;
 }
@@ -354,13 +360,13 @@ function range(vs, i) {
 function card(r, vs = eligible(r)) {
   if (!vs.length) vs = r.v.filter(v => v.recommended);
   const rating = store.get("voto:" + r.slug, 0);
-  const meals = [...new Set(vs.map(v => v.m))].join(" · ");
+  const category = categoryName(r.cat);
   const link = el("a", null, "card-link");
   link.href = recipeUrl(r, vs[0].key);
   link.append(
     el("div", null, "tile cat-" + r.cat, el("span", emojiOf(r), "emoji"), el("span", range(vs, 0) + " kcal", "price-tag")),
     el("div", null, "card-body",
-      el("span", meals, "card-meal"),
+      el("span", category, "card-meal"),
       el("strong", r.title, "card-title"),
       el("span", null, "card-foot",
         el("span", range(vs, 2) + " g proteine", "pill prot"),
@@ -403,14 +409,15 @@ function renderHome() {
   $("status").textContent = filtered.length === state.recipes.length ? filtered.length + " ricette" : filtered.length + " di " + state.recipes.length + " ricette";
   if (!filtered.length) $("recipes").append(el("p", "Nessuna ricetta con questi filtri. Prova ad azzerarli.", "empty"));
 
-  // Consigliati per il pasto in base all'ora, solo senza filtri attivi.
-  const meal = nowMeal() === "Colazione" ? "Pranzo" : nowMeal();
-  const picks = state.recipes.filter(r => eligible(r, { meal, protein: false }).length)
-    .sort((a, b) => Math.max(...eligible(b, { meal }).map(v => v.n[2])) - Math.max(...eligible(a, { meal }).map(v => v.n[2])))
-    .slice(0, 6);
-  $("suggested").hidden = Boolean(f.q || f.cat || f.meal || f.protein) || !picks.length;
-  $("suggested-title").textContent = (meal === "Pranzo" ? "☀️ Per il pranzo" : "🌙 Per la cena") + ", più proteiche";
-  $("suggested-list").replaceChildren(...picks.map(r => card(r, eligible(r, { meal }))));
+  // Suggerimenti per i riferimenti giornalieri residui, indipendenti dall'ora.
+  const totals = dayTotals(), left = state.target.map((x,j) => Math.max(0, x-totals[j]));
+  const fit = v => v.n.every((x,j) => x <= left[j]+0.01);
+  const score = v => Math.min(v.n[2], left[2]) / Math.max(1,left[2]) - 0.1*v.n[0]/Math.max(1,left[0]);
+  const picks = state.recipes.map(r => ({r, vs: eligible(r,{protein:false}).filter(fit).sort((a,b)=>score(b)-score(a))})).filter(x=>x.vs.length)
+    .sort((a,b)=>score(b.vs[0])-score(a.vs[0])).slice(0,6);
+  $("suggested").hidden = Boolean(f.q || f.cat || f.protein) || !picks.length;
+  $("suggested-title").textContent = "Consigliati per i valori residui";
+  $("suggested-list").replaceChildren(...picks.map(({r,vs}) => card(r,vs)));
   updateBadges();
 }
 
@@ -516,8 +523,11 @@ function loadItems(ignoreSaved = false) {
   const saved = ignoreSaved ? null : store.get(editKey(), null);
   if (saved && saved.key === v.key && Array.isArray(saved.items) && Array.isArray(saved.added) && saved.items.length === state.items.length && Number.isInteger(saved.servings) && saved.servings >= 1 && saved.servings <= 100) {
     state.servings = saved.servings;
-    saved.items.forEach((s, k) => Object.assign(state.items[k], s));
-    saved.added.forEach(a => state.items.push({ ...a, g: -1, index: -1, oldAmount: 0, oldProfile: -1, max: null, quantity: "q.b." }));
+    saved.items.forEach((s, k) => {
+      const i = state.items[k];
+      if (s.profile === i.oldProfile || (i.oldProfile !== -1 && compatibleProfile(i.name, i.unit, state.profiles[s.profile]))) Object.assign(i, s);
+    });
+    saved.added.filter(a => compatibleProfile(a.name, a.unit, state.profiles[a.profile])).forEach(a => state.items.push({ ...a, g: -1, index: -1, oldAmount: 0, oldProfile: -1, max: null, quantity: "q.b." }));
   }
   $("servings").value = state.servings;
   draw();
@@ -551,9 +561,15 @@ function draw() {
     if (!rows.length) continue;
     const section = el("section", null, "ing-group" + (g.role ? " role-" + g.role : ""));
     if (g.title || g.role) section.append(groupHeader(g, rows));
-    const list = el("ul", null, "ing-list");
-    rows.forEach(i => list.append(state.editing ? editRow(i, factor) : viewRow(i, factor)));
-    section.append(list);
+    for (const {macro,categories} of groupFoods(rows, displayName)) {
+      const block = el("div", null, "food-macro", el("h3", macro, "food-macro-title"));
+      for (const {category,items} of categories) {
+        const list = el("ul", null, "ing-list");
+        items.forEach(i => list.append(state.editing ? editRow(i, factor) : viewRow(i, factor)));
+        block.append(el("h4", category, "food-category-title"), list);
+      }
+      section.append(block);
+    }
     box.append(section);
   }
   $("edit-tools").hidden = !state.editing;
@@ -607,15 +623,24 @@ function editRow(i, factor) {
   // Riferimento nutrizionale / sostituzione
   const sel = el("select");
   sel.setAttribute("aria-label", "Sostituisci " + i.name);
-  const candidates = p.map((x, j) => [j, x.name]).filter(([j]) => p[j].unit === i.unit || p[j].unit === "both");
-  const reference = p[i.oldProfile], family = reference && familyOf(reference.name);
-  const better = family ? candidates.filter(([j]) => j !== i.oldProfile && familyOf(p[j].name) === family && p[j].n[2] > reference.n[2])
-    .sort((a, b) => p[b[0]].n[2] - p[a[0]].n[2]) : [];
-  const opts = [[-1, "Nessun riferimento"], ...better.map(([j, n]) => [j, "↑ più proteine: " + n]), ...candidates.filter(([j]) => !better.some(([k]) => j === k))];
-  sel.replaceChildren(...opts.map(([value, name]) => { const o = el("option", name); o.value = value; return o; }));
+  const reference = p[i.oldProfile] || p[i.profile];
+  const candidates = p.map((x,j)=>[j,x]).filter(([j,x])=> j === i.oldProfile || compatibleProfile(i.name,i.unit,x));
+  const opts = candidates.sort((a,b)=> (b[0]===i.oldProfile)-(a[0]===i.oldProfile) || b[1].n[2]-a[1].n[2]);
+  if (i.profile === -1) { const opt = el("option", "Nessun riferimento disponibile"); opt.value="-1"; sel.append(opt); }
+  for (const [j,x] of opts) {
+    const o = el("option", (reference && j !== i.oldProfile && x.n[2]>reference.n[2] ? "↑ più proteine: " : "") + x.name);
+    o.value=j; sel.append(o);
+  }
   sel.value = i.profile;
-  sel.disabled = i.removed;
-  sel.onchange = () => { i.profile = Number(sel.value); if (i.index === -1) i.name = p[i.profile]?.name || "Ingrediente aggiunto"; draw(); };
+  sel.disabled = i.removed || (i.oldProfile === -1 && i.index !== -1) || opts.length <= 1;
+  sel.onchange = () => {
+    const j = Number(sel.value);
+    if (j !== i.oldProfile && !compatibleProfile(i.name,i.unit,p[j])) return;
+    if (i.oldProfile === -1 && i.index !== -1) return;
+    i.profile=j;
+    if (i.index === -1) i.name=p[j].name;
+    draw();
+  };
   const info = p[i.profile];
   const caption = info ? el("small", fmt(info.n[0], 0) + " kcal · " + fmt(info.n[2]) + " g prot. per 100 " + (i.unit === "ml" ? "ml" : "g")) : el("small", "Senza riferimento i valori non si possono ricalcolare.");
   const remove = button(i.index === -1 ? "Elimina" : i.removed ? "Ripristina" : "Rimuovi", "link",
@@ -627,17 +652,6 @@ function editRow(i, factor) {
       sel),
     caption);
   return li;
-}
-
-/** Famiglie per suggerire alternative più proteiche. */
-function familyOf(name) {
-  const x = norm(name);
-  if (/philadelphia|yogurt greco|skyr/.test(x)) return "latticini cremosi";
-  if (/mozzarella|scamorza|parmigiano/.test(x)) return "formaggi";
-  if (/petto di pollo|fesa di tacchino|manzo macinato|tofu|tonno al naturale/.test(x)) return "fonti proteiche";
-  if (/borlotti|cannellini|fagioli rossi/.test(x)) return "legumi";
-  if (/farina|glutine vitale/.test(x)) return "farine e glutine";
-  return null;
 }
 
 /** Valori della scheda corretti con la differenza degli ingredienti modificati. */
@@ -672,16 +686,6 @@ function update() {
   const e = bad ? [0, 0, 0] : [n[2] * 4, n[1] * 4, n[3] * 9], sum = e.reduce((a, b) => a + b, 0) || 1;
   $("macro-bar").replaceChildren(...MACROS.map(([, , , cls], k) => { const s = el("span", null, cls); s.style.width = (e[k] / sum * 100) + "%"; return s; }));
   $("macro-bar").setAttribute("aria-label", "Energia da proteine " + Math.round(e[0] / sum * 100) + "%, carboidrati " + Math.round(e[1] / sum * 100) + "%, grassi " + Math.round(e[2] / sum * 100) + "%");
-  // Limiti del pasto
-  const meals = Object.keys(LIMITS).filter(m => o.m.includes(m));
-  $("limits").replaceChildren(...(bad ? [] : meals.map(m => {
-    const lim = LIMITS[m], pct = Math.min(100, n[0] / lim * 100), over = n[0] > lim;
-    const bar = el("div", null, "meter" + (over ? " over" : ""), el("span"));
-    bar.firstChild.style.width = pct + "%";
-    return el("div", null, "limit",
-      el("small", (over ? "⚠️ " : "✓ ") + m + ": " + kcal(n[0]) + " di " + lim + " kcal · " + (over ? "oltre di " + kcal(n[0] - lim) : "margine " + kcal(lim - n[0]))),
-      bar);
-  })));
   $("notice").textContent = [o.notes, bad ? "Valori non calcolabili per: " + issues.join(", ") + "." : "",
     isCustom() ? "Versione personalizzata: verifica il procedimento." : ""].filter(Boolean).join(" ");
   $("saved").textContent = isModified() ? "Le tue modifiche sono salvate su questo dispositivo." : "";
@@ -840,7 +844,7 @@ async function share(text) {
 
 /** Istantanea di una ricetta per il menu: valori per porzione e ingredienti per la spesa. */
 function snapshot(r, v, n, items, cook, custom) {
-  const factor = cook / v.servings;
+  const factor = 1 / v.servings;
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     slug: r.slug, key: v.key, title: r.title, label: r.v.length > 1 ? v.label : "", emoji: emojiOf(r),
@@ -849,44 +853,36 @@ function snapshot(r, v, n, items, cook, custom) {
   };
 }
 
-function defaultMeal(v) {
-  const now = nowMeal();
-  const options = MEALS.filter(m => v.m.includes(m));
-  return options.includes(now) ? now : options[0] || now;
-}
-
-function addToMenu(entry, meal, eat) {
+function addToMenu(entry, eat) {
   const m = menu();
-  m.push({ ...entry, meal, eat });
-  store.set("menu", m);
+  m.push({ ...entry, eat, shoppingPerPortion: true });
+  store.set(menuKey(), m);
+  store.set(shopKey(), null);
   updateBadges();
-  toast("Aggiunto a " + meal.toLowerCase() + " · " + kcal(entry.n[0] * eat) + " kcal", ["Menu", () => { location.hash = "#/menu"; }]);
+  if (document.body.dataset.view === "home") renderHome();
+  toast("Aggiunto al menu · " + kcal(entry.n[0] * eat) + " kcal", ["Menu", () => { location.hash = "#/menu"; }]);
 }
 
 /** Aggiunta rapida dal catalogo: versione consigliata, valori della scheda, 1 porzione. */
 function quickAdd(r, v) {
   const items = v.groups.flatMap(g => g.items.map(i => ({ ...i, index: 0, oldProfile: i.profile, removed: false })));
-  addToMenu(snapshot(r, v, v.n, items, v.servings, false), defaultMeal(v), 1);
+  addToMenu(snapshot(r, v, v.n, items, v.servings, false), 1);
 }
 
 /** Pannello «Aggiungi al menu» dalla scheda prodotto. */
 $("cta-add").onclick = () => {
   const r = state.active, v = state.original, n = state.current;
   if (!n) { toast("Completa i dati degli ingredienti prima di aggiungere"); return; }
-  let meal = defaultMeal(v), eat = 1;
+  let eat = 1;
   const total = el("b");
   const refresh = () => { total.textContent = kcal(n[0] * eat) + " kcal"; };
-  const mealChips = el("div", null, "chips");
-  const drawMeals = () => mealChips.replaceChildren(...MEALS.map(m => chip(m, m === meal, () => { meal = m; drawMeals(); })));
-  drawMeals();
   refresh();
   const add = button("Aggiungi al menu", "primary block", () => {
-    addToMenu(snapshot(r, v, n, state.items, state.servings, isCustom()), meal, eat);
+    addToMenu(snapshot(r, v, n, state.items, state.servings, isCustom()), eat);
     closeSheet();
   });
   openSheet("Aggiungi al menu", el("div", null, "stack",
     el("p", null, "sheet-item", el("span", emojiOf(r), "mini-emoji"), el("span", null, null, el("strong", r.title), el("br"), el("small", r.v.length > 1 ? v.label : "", "muted"))),
-    el("span", "Pasto", "label"), mealChips,
     el("div", null, "row-between", el("span", "Porzioni che mangi", "label"),
       stepper(1, { min: 0.5, max: 20, step: 0.5, label: "Porzioni che mangi", onchange: x => { eat = x; refresh(); } })),
     el("div", null, "row-between total-line", el("span", "Totale"), total),
@@ -944,11 +940,8 @@ function renderMenu() {
     })));
   const list = $("menu-list");
   list.replaceChildren();
-  for (const meal of MEALS) {
-    const items = m.filter(x => x.meal === meal);
-    if (!items.length) continue;
-    const mt = dayTotals(items);
-    list.append(el("h2", null, "meal-title", el("span", meal), el("small", kcal(mt[0]) + " kcal", "muted")));
+  {
+    const items = m;
     for (const x of items) {
       const link = el("a", null, "menu-name", el("strong", x.title), ...(x.label ? [el("small", x.label)] : []), ...(x.custom ? [el("small", "personalizzata", "pill rec")] : []));
       link.href = "#/r/" + x.slug + "?v=" + encodeURIComponent(x.key);
@@ -964,23 +957,24 @@ function renderMenu() {
 }
 
 function setMenu(id, patch) {
-  store.set("menu", menu().map(x => x.id === id ? { ...x, ...patch } : x));
+  store.set(menuKey(), menu().map(x => x.id === id ? { ...x, ...patch } : x));
+  store.set(shopKey(), null);
   updateBadges();
   renderMenu();
 }
 function removeFromMenu(id) {
   const before = menu();
-  store.set("menu", before.filter(x => x.id !== id));
+  store.set(menuKey(), before.filter(x => x.id !== id));
   updateBadges();
   renderMenu();
-  toast("Rimossa dal menu", ["Annulla", () => { store.set("menu", before); updateBadges(); renderMenu(); }]);
+  toast("Rimossa dal menu", ["Annulla", () => { store.set(menuKey(), before); updateBadges(); renderMenu(); }]);
 }
 $("menu-clear").onclick = () => {
   const before = menu();
-  store.set("menu", []);
+  store.set(menuKey(), []);
   updateBadges();
   renderMenu();
-  toast("Menu svuotato", ["Annulla", () => { store.set("menu", before); updateBadges(); renderMenu(); }]);
+  toast("Menu svuotato", ["Annulla", () => { store.set(menuKey(), before); updateBadges(); renderMenu(); }]);
 };
 
 /** Riepilogo del menu: una scheda per alimento da creare nell'app, più i totali. */
@@ -993,9 +987,9 @@ $("menu-export").onclick = () => {
     const name = x.title + (x.label ? " – " + x.label : "");
     const text = [name, "Porzione: 1 porzione", "Energia: " + exact(x.n[0], 0) + " kcal", "Carboidrati: " + exact(x.n[1], 1) + " g",
       "Proteine: " + exact(x.n[2], 2) + " g", "Grassi: " + exact(x.n[3], 3) + " g"].join("\n");
-    lines.push(x.meal.toUpperCase() + " · " + fmt(x.eat) + (x.eat === 1 ? " porzione" : " porzioni"), text, "");
+    lines.push(fmt(x.eat) + (x.eat === 1 ? " porzione" : " porzioni"), text, "");
     box.append(el("article", null, "export-mini",
-      el("div", null, "row-between", el("strong", x.emoji + " " + name), el("span", x.meal + " · ×" + fmt(x.eat), "pill")),
+      el("div", null, "row-between", el("strong", x.emoji + " " + name), el("span", "×" + fmt(x.eat), "pill")),
       el("p", "1 porzione: " + exact(x.n[0], 0) + " kcal · C " + exact(x.n[1], 1) + " g · P " + exact(x.n[2], 2) + " g · G " + exact(x.n[3], 3) + " g", "small"),
       button("Copia questo alimento", "ghost small-btn", () => copy(text, "Alimento copiato"))));
   }
@@ -1018,7 +1012,7 @@ function shoppingList() {
       const key = norm(i.name.split(",")[0].replace(/\s+(per|da|nell|ungere).*$/, "")) + "|" + i.unit;
       const base = i.name.split(",")[0];
       const cur = map.get(key) || { name: base.charAt(0).toUpperCase() + base.slice(1), unit: i.unit, amount: 0, qb: false, from: new Set() };
-      if (i.amount === null) cur.qb = true; else cur.amount += i.amount;
+      if (i.amount === null) cur.qb = true; else cur.amount += i.amount * x.eat / (x.shoppingPerPortion ? 1 : (x.cook || 1));
       cur.from.add(x.title);
       map.set(key, cur);
     }
@@ -1027,22 +1021,27 @@ function shoppingList() {
 }
 
 function renderSpesa() {
-  const list = shoppingList(), checks = store.get("spesa", {});
+  const list = shoppingList(), checks = store.get(shopKey(), {});
   $("spesa-actions").hidden = !list.length;
   if (!list.length) { $("spesa-list").replaceChildren(emptyState("🛒", "Nessun ingrediente", "Aggiungi ricette al menu: qui trovi tutto quello che serve comprare.")); return; }
-  $("spesa-list").replaceChildren(el("ul", null, "shop-list", ...list.map(i => {
+  const row = i => {
     const box = el("input");
     box.type = "checkbox";
     box.checked = Boolean(checks[i.key]);
-    box.onchange = () => { const c = store.get("spesa", {}); if (box.checked) c[i.key] = 1; else delete c[i.key]; store.set("spesa", c); li.classList.toggle("done", box.checked); };
+    box.onchange = () => { const c = store.get(shopKey(), {}); if (box.checked) c[i.key] = 1; else delete c[i.key]; store.set(shopKey(), c); li.classList.toggle("done", box.checked); };
     const qty = (i.amount ? fmt(i.amount, i.amount < 10 ? 1 : 0) + " " + i.unit : "") + (i.qb ? (i.amount ? " + " : "") + "q.b." : "");
     const li = el("li", null, box.checked ? "done" : "",
       el("label", null, null, box, el("span", null, "shop-name", el("span", i.name), el("small", [...i.from].join(" · "), "muted")), el("b", qty)));
     return li;
-  })));
+  };
+  $("spesa-list").replaceChildren(...groupFoods(list).map(({macro,categories}) => {
+    const section = el("section",null,"shop-macro",el("h2",macro,"food-macro-title"));
+    for (const {category,items} of categories) section.append(el("h3",category,"food-category-title"),el("ul",null,"shop-list",...items.map(row)));
+    return section;
+  }));
 }
 $("spesa-copy").onclick = () => copy(shoppingList().map(i => "- " + i.name + ": " + (i.amount ? fmt(i.amount, i.amount < 10 ? 1 : 0) + " " + i.unit : "") + (i.qb ? " q.b." : "")).join("\n"), "Lista copiata");
-$("spesa-reset").onclick = () => { store.set("spesa", null); renderSpesa(); };
+$("spesa-reset").onclick = () => { store.set(shopKey(), null); renderSpesa(); };
 
 // ---------------------------------------------------------------------------
 // Controlli della scheda prodotto
@@ -1057,10 +1056,24 @@ $("more").onclick = () => setServings(state.servings + 1);
 $("reset").onclick = () => { store.set(editKey(), null); loadItems(true); toast("Ricetta originale ripristinata"); };
 $("edit-toggle").onclick = () => { state.editing = !state.editing; draw(); };
 $("add").onclick = () => {
-  state.items.push({ name: "Ingrediente aggiunto", amount: 0, oldAmount: 0, unit: "g", max: null, quantity: "q.b.", profile: -1, oldProfile: -1, index: -1, g: -1 });
-  draw();
-  const sel = $("ingredients").querySelectorAll("select");
-  sel[sel.length - 1]?.focus();
+  const sel = el("select");
+  sel.setAttribute("aria-label","Scegli ingrediente da aggiungere");
+  const placeholder = el("option","Seleziona un ingrediente"); placeholder.value=""; sel.append(placeholder);
+  for (const {macro,categories} of groupFoods(state.profiles.map((profile,j)=>({...profile,j})))) {
+    for (const {category,items} of categories) {
+      if (macro === "Non classificati") continue;
+      const group = el("optgroup"); group.label=macro+" · "+category;
+      for (const p of items) { const opt=el("option",p.name);opt.value=p.j;group.append(opt); }
+      sel.append(group);
+    }
+  }
+  const add=button("Aggiungi ingrediente","primary block",()=>{
+    if (sel.value==="") return;
+    const j=Number(sel.value), p=state.profiles[j];
+    state.items.push({name:p.name,amount:0,oldAmount:0,unit:p.unit==="both"?"g":p.unit,max:null,quantity:"q.b.",profile:j,oldProfile:-1,index:-1,g:-1});
+    closeSheet();draw();
+  });
+  openSheet("Aggiungi ingrediente",el("div",null,"stack",sel,add));
 };
 $("fav").onclick = () => toggleFavorite(state.active, $("fav"));
 $("copy-list").onclick = () => {

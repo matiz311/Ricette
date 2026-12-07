@@ -419,3 +419,11 @@ body[data-view="recipe"] .toast { bottom: calc(86px + var(--safe-b)); }
   body { background: white; color: black; padding: 0; }
   .hero-tile { height: 120px; margin: 0; }
 }
+
+/* Gerarchia degli alimenti: macrofamiglia → categoria. */
+.food-macro {padding: 8px 0; border-top: 1px solid var(--line);}
+.food-macro-title {font-size: 1rem; margin: 8px 14px 4px; color: var(--primary);}
+.food-category-title {font-size: .82rem; margin: 12px 14px 2px; color: var(--muted); font-weight: 700;}
+.cat-zuppe {background: var(--basil-soft);}
+.cat-al-forno {background: var(--primary-soft);}
+.shop-macro {margin: 16px 0;}
