@@ -4,7 +4,7 @@ Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il p
 
 ## Ricettario interattivo
 
-[Apri il ricettario su GitHub Pages](https://matiz311.github.io/Ricette/): ricerca, filtri per categoria, una pagina per ogni ricetta con link condivisibile, scelta di impasto e condimento per le pizze, porzioni, sostituzione degli ingredienti con ricalcolo dei valori e passaggi da spuntare durante la preparazione. Le personalizzazioni restano salvate nel browser; il pulsante «Modifica la scheda» apre il file Markdown su GitHub. Il sito legge direttamente le schede Markdown indicizzate qui sotto e le fonti nutrizionali.
+[Apri il ricettario su GitHub Pages](https://matiz311.github.io/Ricette/): catalogo mobile, ricerca, filtri per categoria, varianti, personalizzazioni con sostituzioni nella stessa categoria alimentare, menu giornaliero, lista della spesa raggruppata ed esportazione dei valori per le app conta calorie. Preferiti, menu, voti e note restano nel browser; i commenti sono issue pubbliche.
 
 ### Anteprime delle pull request
 
