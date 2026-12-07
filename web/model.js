@@ -9,7 +9,7 @@
 //   { path, slug, title, meta, intro, cat, md, v: [variante], parts? }
 // Struttura di una variante:
 //   { key, label, n: [kcal, carboidrati, proteine, grassi] per porzione,
-//     servings, m (pasto), recommended, notes,
+//     servings, m (etichetta di servizio), recommended, notes,
 //     groups: [{ title, role: "impasto" | "condimento" | "", recommended, items }],
 //     steps:  [{ title, md }],
 //     base?, top? (solo ricette componibili: indice impasto / condimento, -1 = nessuno) }
@@ -72,7 +72,65 @@ function catalog(md) {
     { name: "Philadelphia Light", n: [159, 4.4, 6.2, 13], unit: "g", source: "https://www.philadelphia.eu/it/i-prodotti/philadelphia-light-vaschetta/index.html" },
     { name: "Burro", n: [758, 1.1, .8, 83.4], unit: "g", source: "https://www.alimentinutrizione.it/tabelle-nutrizionali/190010 (verificare etichetta; stima)" },
   ];
-  return fromSources.concat(extra);
+  // I nuovi riferimenti vengono accodati dopo quelli storici per mantenere gli indici delle personalizzazioni salvate.
+  const appended = /^(Patate crude|Amido di mais|Gorgonzola|Noci secche|Vino bianco|Minestrone surgelato|Fiocchi di latte light|Lievito istantaneo per salati)/;
+  return fromSources.filter(x => !appended.test(x.name)).concat(extra, fromSources.filter(x => appended.test(x.name)));
+}
+
+// Famiglia nutrizionale/culinaria, non macro predominante.
+const FOOD_CLASSES = [
+  ["Proteine", "Carne", /\b(pollo|tacchino|manzo|scottona|vitello|maiale|suino|luganega|salsiccia|pancetta|guanciale|hamburger|bovino|prosciutto)\b/],
+  ["Proteine", "Pesce e frutti di mare", /\b(tonno|salmone|scoglio|misto mare|merluzzo|gamberi|pesce|sardine|sgombro)\b/],
+  ["Proteine", "Uova", /\b(uov[ao]|albume|tuorlo)\b/],
+  ["Proteine", "Latticini freschi cremosi", /\b(skyr|yogurt|philadelphia|fiocchi di latte|ricotta|formaggio spalmabile)\b/],
+  ["Proteine", "Formaggi", /\b(mozzarella|parmigiano|scamorza|gorgonzola|grana|pecorino|formaggio)\b/],
+  ["Proteine", "Legumi", /\b(borlotti|cannellini|fagioli|lenticchie|ceci|piselli)\b/],
+  ["Proteine", "Proteine vegetali concentrate", /\b(tofu|tempeh|seitan|glutine vitale)\b/],
+  ["Carboidrati", "Farine e amidi", /\b(farina|amido|fecola)\b/],
+  ["Carboidrati", "Pasta e cereali", /\b(pasta|farfalle|spaghetti|strozzapreti|riso|couscous|orzo|farro)\b/],
+  ["Carboidrati", "Pane e prodotti da forno", /\b(pane|panino|panini|pangrattato|piadina|cracker)\b/],
+  ["Carboidrati", "Tuberi", /\b(patat[ae]|batat[ae])\b/],
+  ["Grassi", "Oli e grassi da cottura", /\b(olio|burro|margarina)\b/],
+  ["Grassi", "Frutta secca e semi", /\b(noci|mandorle|nocciole|pistacchi|semi)\b/],
+  ["Grassi", "Olive", /\b(olive)\b/],
+  ["Verdure e fibre", "Funghi", /\b(funghi|champignon)\b/],
+  ["Verdure e fibre", "Verdure e ortaggi", /\b(aglio|broccoli|carot[ae]|cipoll[ae]|scalogno|peperon[ei]|pomodor[oi]|passata|spinaci|spinacino|rucola|zucca|zucchin[ae]|minestrone|sedano|insalata)\b/],
+  ["Condimenti e altri", "Erbe e spezie", /\b(basilico|cumino|origano|paprika|pepe|peperoncino|prezzemolo|rosmarino|erbe|spezie|timo|noce moscata)\b/],
+  ["Condimenti e altri", "Salse e insaporitori", /\b(besciamella|senape|capperi|dashi|brodo|limone|aceto|salsa)\b/],
+  ["Condimenti e altri", "Lieviti", /\b(lievito)\b/],
+  ["Condimenti e altri", "Liquidi di cottura", /\b(acqua|vino)\b/],
+  ["Condimenti e altri", "Sale", /\bsale\b/],
+];
+const FOOD_MACROS = ["Proteine", "Carboidrati", "Grassi", "Verdure e fibre", "Condimenti e altri", "Non classificati"];
+function foodClass(name) {
+  const x = norm(name);
+  const special = [
+    [/^farina\b|^amido\b|^fecola\b/, "Farine e amidi"],
+    [/^olio\b|^burro\b/, "Oli e grassi da cottura"],
+    [/^lievito\b/, "Lieviti"],
+    [/^misto (mare|allo scoglio|scoglio)/, "Pesce e frutti di mare"],
+    [/^acqua\b|^vino\b/, "Liquidi di cottura"],
+    [/^brodo\b|^dashi\b|^salsa\b/, "Salse e insaporitori"],
+    [/^sale\b/, "Sale"],
+  ].find(([re]) => re.test(x));
+  const row = special ? FOOD_CLASSES.find(r => r[1] === special[1]) : FOOD_CLASSES.find(([, , re]) => re.test(x));
+  return row ? { macro: row[0], category: row[1] } : { macro: "Non classificati", category: "Altri ingredienti" };
+}
+function compatibleProfile(name, unit, profile) {
+  if (!profile || (profile.unit !== unit && profile.unit !== "both")) return false;
+  const a = foodClass(name), b = foodClass(profile.name);
+  return a.macro !== "Non classificati" && a.macro === b.macro && a.category === b.category;
+}
+function groupFoods(items, nameOf = x => x.name) {
+  const by = new Map();
+  for (const item of items) {
+    const {macro, category} = foodClass(nameOf(item));
+    if (!by.has(macro)) by.set(macro, new Map());
+    const categories = by.get(macro);
+    if (!categories.has(category)) categories.set(category, []);
+    categories.get(category).push(item);
+  }
+  return FOOD_MACROS.filter(m => by.has(m)).map(macro => ({macro, categories: [...by.get(macro)].map(([category, items]) => ({category, items})).sort((a,b) => a.category.localeCompare(b.category, "it"))}));
 }
 
 // Nome dell'ingrediente nella scheda → riferimento nel catalogo.
@@ -89,18 +147,20 @@ const INGREDIENT_RULES = [
   [/^yogurt greco/, "Yogurt greco"], [/^olive/, "Olive nere"], [/^capperi/, "Capperi"], [/^uova/, "Uovo di gallina"], [/^albume/, "Albume"],
   [/^philadelphia protein/, "Formaggio spalmabile Philadelphia Protein"], [/^pomodoro da insalata/, "Pomodori freschi"],
   [/^spinacino/, "Spinaci"], [/^mozzarella vaccina/, "Mozzarella vaccina"], [/^mozzarella leggera/, "Mozzarella leggera"],
-  [/^lievito di birra fresco/, "Lievito di birra fresco"], [/^lievito di birra secco/, "Lievito di birra secco"],
-  [/^skyr/, "Skyr"], [/^tonno/, "Tonno"], [/^riso/, "Riso brillato"], [/^zucca/, "Zucca gialla"],
-  [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
+  [/^lievito di birra fresco/, "Lievito di birra fresco"], [/^lievito di birra secco/, "Lievito di birra secco"], [/^lievito istantaneo/, "Lievito istantaneo per salati"], [/^glutine vitale/, "Glutine vitale"],
+  [/^skyr/, "Skyr"], [/^tonno(?! surgelato)/, "Tonno"], [/^riso/, "Riso brillato"], [/^zucca/, "Zucca gialla"],
+  [/^patate/, "Patate crude"], [/^amido di mais/, "Amido di mais"], [/^gorgonzola/, "Gorgonzola"], [/^noci/, "Noci secche"], [/^vino bianco/, "Vino bianco"], [/^minestrone/, "Minestrone surgelato"], [/^scalogno/, "Cipolla cruda"], [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
 ];
 
 /** Indice del riferimento nutrizionale per un ingrediente, -1 se assente. */
 function matchIngredient(name, c) {
   const x = norm(name);
+  // Non confondere il pesce crudo/surgelato con il tonno in scatola.
+  if (/^tonno surgelato/.test(x)) return -1;
   const key = INGREDIENT_RULES.find(([r]) => r.test(x))?.[1];
   const byKey = c.findIndex(i => norm(i.name).startsWith(norm(key || name)));
   if (byKey >= 0) return byKey;
-  return c.findIndex(i => x.startsWith(norm(i.name.split(",")[0].split(" ")[0])));
+  return c.findIndex(i => compatibleProfile(name, i.unit === "both" ? "g" : i.unit, i) && x.startsWith(norm(i.name.split(",")[0])));
 }
 
 /** Riga di ingrediente: "300 g", "10–30 g", "5 g (oppure …)". */
@@ -234,7 +294,7 @@ function parseComposable(path, md, c, base) {
         n, servings: imp.servings,
         m: top ? top.meal : "Base",
         recommended: rec.includes(t) || (!rec.length && t === 0),
-        notes: top ? "" : "Solo impasto: aggiungi un condimento per completare il pasto.",
+        notes: top ? "" : "Solo impasto: aggiungi un condimento per completare la pizza.",
         groups,
         sheetNotes: [...imp.notes, ...(top ? top.notes : []), ...general],
         steps: [{ title: imp.title, md: imp.procedure }].concat(top ? [{ title: "Condimento: " + top.title, md: top.procedure }] : []),
@@ -287,15 +347,20 @@ function parse(path, md, c) {
   } else if (path.includes("pasta-allo-scoglio")) {
     add("Misto con brodo (Arbi)", [group(0)], rows[0]);
     add("Misto mare (Selex)", [replace(group(0), /^misto allo scoglio/i, "Misto mare surgelato", "300 g")], rows[1]);
+  } else if (path.includes("minestrone-cannellini-olio-erbe")) {
+    const baseGroup = group(0);
+    add("Originale", [baseGroup], find(/^1 porzione$/));
+    const withCheese = {...baseGroup, items: baseGroup.items.concat(ingredient("Fiocchi di latte light, Exquisa HighPro", "500 g", c))};
+    add("Con fiocchi di latte light", [withCheese], find(/^1 porzione con fiocchi/), count, prep[0] + "\n\n5. Aggiungere 100 g di fiocchi di latte per porzione al servizio.", meal);
   } else if (path.includes("risotto-cremoso")) {
     const full = titled(group(0), ""), noParm = without(full, /^Parmigiano/i);
     const essential = titled(group(1), "");
     add("Philadelphia Protein e Parmigiano", [full], rows[0]);
-    add("Senza Parmigiano · 100 g Protein", [noParm], find(/Senza Parmigiano.*100 g/), 1, prep[0], "Pranzo", "Omettere Parmigiano, mantecare con Philadelphia Protein e acqua.");
-    add("Senza Parmigiano · 140 g Protein", [replace(noParm, /Philadelphia Protein/i, "Philadelphia Protein", "140 g")], find(/Senza Parmigiano.*140 g/), 1, prep[0], "Pranzo", "Omettere Parmigiano, usare 140 g di Philadelphia Protein.");
+    add("Senza Parmigiano · 100 g Protein", [noParm], find(/Senza Parmigiano.*100 g/), 1, prep[0], "Piatto", "Omettere Parmigiano, mantecare con Philadelphia Protein e acqua.");
+    add("Senza Parmigiano · 140 g Protein", [replace(noParm, /Philadelphia Protein/i, "Philadelphia Protein", "140 g")], find(/Senza Parmigiano.*140 g/), 1, prep[0], "Piatto", "Omettere Parmigiano, usare 140 g di Philadelphia Protein.");
     add("Essenziale · burro", [without(essential, /^Guanciale/i)], find(/Solo riso/), 1, prep[1]);
     add("Essenziale · burro e guanciale", [essential], find(/Con anche/), 1, prep[1]);
-    add("Philadelphia Light · 3 persone", [titled(group(2), "")], find(/Una porzione/), 3, prep[0], "Pranzo", "Usare Philadelphia Light al posto di Protein.");
+    add("Philadelphia Light · 3 persone", [titled(group(2), "")], find(/Una porzione/), 3, prep[0], "Piatto", "Usare Philadelphia Light al posto di Protein.");
   } else {
     const nt = t.filter(x => x.head.some(y => /Energia/.test(y)));
     if (nt.length > 1) throw Error("Varianti non standard: aggiornare il mapping in web/model.js per " + path);

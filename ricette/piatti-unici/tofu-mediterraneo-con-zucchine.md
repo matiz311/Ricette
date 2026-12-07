@@ -1,6 +1,6 @@
 # Tofu mediterraneo con zucchina, olive e capperi
 
-**Cena** · 1 porzione · 15–20 min · Padella antiaderente
+**Piatto** · 1 porzione · 15–20 min · Padella antiaderente
 
 ## Ingredienti
 

@@ -1,6 +1,6 @@
 # Tacchino cremoso con broccoli, yogurt e senape
 
-**Cena** · 1 porzione · 20–25 min · Vapore e padella
+**Piatto** · 1 porzione · 20–25 min · Vapore e padella
 
 ## Ingredienti
 

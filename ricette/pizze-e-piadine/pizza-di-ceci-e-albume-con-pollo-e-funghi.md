@@ -1,6 +1,6 @@
 # Pizza proteica di ceci e albume con pollo e funghi
 
-**Cena** · 1 porzione · 4 h–5 h 30 min · Padella e forno statico
+**Piatto** · 1 porzione · 4 h–5 h 30 min · Padella e forno statico
 
 ## Ingredienti
 
@@ -42,6 +42,6 @@
 | --- | ---: | ---: | ---: | ---: |
 | Ricetta intera (1 porzione) | 503 | 52,1 | 50,8 | 9,3 |
 
-Adattamento per la cena. Farina 00, pollo e mozzarella sono ridotti rispetto alla versione recuperata. L’olio è pesato direttamente nella teglia. Vedi anche la [pizza di ceci con tonno e cannellini](pizza-di-ceci-tonno-e-cannellini.md).
+Adattamento con porzione più leggera. Farina 00, pollo e mozzarella sono ridotti rispetto alla versione recuperata. L’olio è pesato direttamente nella teglia. Vedi anche la [pizza di ceci con tonno e cannellini](pizza-di-ceci-tonno-e-cannellini.md).
 
 [Fonti e metodo di calcolo](../../FONTI_NUTRIZIONALI.md)

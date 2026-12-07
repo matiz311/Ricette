@@ -1,6 +1,6 @@
 # Pasta allo scoglio con dashi
 
-**Pranzo** · 1 porzione · 20–25 min · Pentola e padella
+**Piatto** · 1 porzione · 20–25 min · Pentola e padella
 
 ## Ingredienti
 

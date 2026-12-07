@@ -1,6 +1,6 @@
 # Farfalle cremose con borlotti, con o senza pancetta
 
-**Pranzo** · 2 porzioni · 25 min · Pentola e padella
+**Piatto** · 2 porzioni · 25 min · Pentola e padella
 
 ## Ingredienti
 

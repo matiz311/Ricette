@@ -1,6 +1,6 @@
 # Chili di tofu, champignon e fagioli rossi
 
-**Cena** · 1 porzione · 35–40 min · Padella antiaderente
+**Piatto** · 1 porzione · 35–40 min · Padella antiaderente
 
 ## Ingredienti
 

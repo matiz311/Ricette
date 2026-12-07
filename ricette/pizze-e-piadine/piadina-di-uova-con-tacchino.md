@@ -1,6 +1,6 @@
 # Piadina di uova con tacchino e spinacino
 
-**Cena** · 1 porzione · 15–20 min · Padella antiaderente
+**Piatto** · 1 porzione · 15–20 min · Padella antiaderente
 
 ## Ingredienti
 
