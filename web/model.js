@@ -145,6 +145,21 @@ function procedures(md) {
   return md.split(/^#{2,4} (?:Preparazione|Procedimento)\s*$/m).slice(1).map(s => s.split(/^#{1,4} /m)[0].trim());
 }
 
+/** Paragrafi di testo (note, commenti della scheda), esclusi titoli, tabelle, elenchi e righe di servizio. */
+function paragraphs(md) {
+  const out = [];
+  let cur = [];
+  const flush = () => { if (cur.length) out.push(cur.join(" ")); cur = []; };
+  for (const line of md.split(/\r?\n/)) {
+    const t = line.trim();
+    const skip = !t || /^(#|\||\d+\. |[-*] )/.test(t) || /^\*\*[^*]+\*\* ·/.test(t) ||
+      /^\*\*Condimento consigliato:\*\*/.test(t) || /^\[Fonti e metodo di calcolo\]/.test(t);
+    if (skip) flush(); else cur.push(t);
+  }
+  flush();
+  return out;
+}
+
 /** Prima riga in grassetto con i dati di servizio: "**Pranzo** · 4 porzioni · …". */
 function metaLine(md) {
   return md.match(/^\*\*[^*]+\*\* ·.*$/m)?.[0].replace(/\*\*/g, "") || "";
@@ -174,6 +189,7 @@ function component(sec, c) {
     portion: rows.find(r => /^1 porzione/i.test(r[0]))?.slice(1, 5).map(num),
     tables: t.filter(x => /^Ingrediente$/i.test(x.head[0])),
     procedure: procedures(sec.body)[0] || "",
+    notes: paragraphs(sec.body),
     suggests: sec.body.match(/^\*\*Condimento consigliato:\*\*\s*(.+)$/m)?.[1].trim() || "",
   };
 }
@@ -192,6 +208,7 @@ function parseComposable(path, md, c, base) {
   // Valori già arrotondati nella scheda, se presenti: tabella degli abbinamenti
   // (righe nell'ordine impasto × condimento) e riga "1 porzione" del solo impasto.
   const combos = tables(block("Valori per porzione degli abbinamenti")).flatMap(x => x.rows);
+  const general = h2.filter(x => !["Impasti", "Condimenti"].includes(x.title)).flatMap(x => paragraphs(x.body));
   const fromSheet = (computed, row) => {
     const n = row?.slice(1, 5).map(num);
     if (!n || n.some(x => !Number.isFinite(x))) return computed;
@@ -219,6 +236,7 @@ function parseComposable(path, md, c, base) {
         recommended: rec.includes(t) || (!rec.length && t === 0),
         notes: top ? "" : "Solo impasto: aggiungi un condimento per completare il pasto.",
         groups,
+        sheetNotes: [...imp.notes, ...(top ? top.notes : []), ...general],
         steps: [{ title: imp.title, md: imp.procedure }].concat(top ? [{ title: "Condimento: " + top.title, md: top.procedure }] : []),
       });
     });
@@ -243,6 +261,8 @@ function parse(path, md, c) {
   const count = +(meta.match(/(\d+) porzion/)?.[1] || 1);
   const meal = meta.split(" · ")[0];
   const prep = procedures(md);
+  const introParas = paragraphs(md.split(/^## /m)[0]);
+  const sheetNotes = paragraphs(md).filter(p => !introParas.includes(p));
   const v = [];
 
   const group = i => groupFrom(it[i], c);
@@ -255,7 +275,7 @@ function parse(path, md, c) {
 
   function add(label, groups, row, servings = count, procedure = prep[0], m = meal, notes = "") {
     if (!row || row.slice(1, 5).some(x => !Number.isFinite(num(x)))) throw Error("Valori assenti: " + path + " " + label);
-    v.push({ key: String(v.length), label, groups, n: row.slice(1, 5).map(num), servings, steps: steps(procedure), m, notes, recommended: true });
+    v.push({ key: String(v.length), label, groups, sheetNotes, n: row.slice(1, 5).map(num), servings, steps: steps(procedure), m, notes, recommended: true });
   }
 
   if (path.includes("farfalle-cremose")) {

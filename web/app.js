@@ -1,33 +1,63 @@
 "use strict";
 // =============================================================================
-// Interfaccia del ricettario
+// Ricettario · interfaccia in stile app
 // -----------------------------------------------------------------------------
-// Due viste gestite dall'indirizzo (hash):
-//   #/                         elenco con ricerca e filtri
-//   #/r/<categoria>/<scheda>?v=<versione>   scheda della ricetta
-// I dati arrivano da web/model.js; questo file si occupa solo di mostrarli
-// e di gestire le personalizzazioni (salvate in localStorage).
+// Viste, gestite dall'indirizzo (hash):
+//   #/                              catalogo (home)
+//   #/?cat=<categoria>              catalogo filtrato
+//   #/r/<categoria>/<scheda>?v=<k>  scheda prodotto della ricetta, versione k
+//   #/preferiti  #/menu  #/spesa    preferiti, menu del giorno, lista della spesa
+// I dati arrivano da web/model.js. Preferiti, menu, voti, note e
+// personalizzazioni restano nel browser (localStorage).
 // =============================================================================
 
 const REPO = "https://github.com/matiz311/Ricette";
 const RAW = "https://raw.githubusercontent.com/matiz311/Ricette/main/";
+const ISSUES_API = "https://api.github.com/repos/matiz311/Ricette/issues?state=open&per_page=100";
 const PREVIEW = /\/pr-preview\/pr-\d+\//.test(location.pathname);
 const STORAGE = "ricettario:v2:" + (PREVIEW ? location.pathname.replace(/index\.html$/, "") + ":" : "");
-const CATEGORIES = { "pasta": "Pasta", "risotti": "Risotti", "piatti-unici": "Piatti in padella", "pizze-e-piadine": "Pizze e piadine" };
+
+const CATEGORIES = {
+  "pasta": { name: "Pasta", emoji: "🍝" },
+  "risotti": { name: "Risotti", emoji: "🍚" },
+  "piatti-unici": { name: "In padella", emoji: "🍳" },
+  "pizze-e-piadine": { name: "Pizze e piadine", emoji: "🍕" },
+};
+// Illustrazione di ogni ricetta, scelta dal nome del file.
+const EMOJI = [[/pizza/, "🍕"], [/piadina/, "🌯"], [/risotto|zucca/, "🎃"], [/scoglio/, "🦐"], [/chili/, "🌶️"],
+  [/tofu-mediterraneo/, "🫒"], [/tacchino/, "🥦"], [/borlotti/, "🫘"], [/farfalle|strozzapreti|pasta/, "🍝"]];
 const LIMITS = { Colazione: 375, Pranzo: 600, Cena: 525 };
-const MACROS = [["Energia", "kcal", 0], ["Proteine", "g", 2], ["Carboidrati", "g", 1], ["Grassi", "g", 3]];
+const MEALS = ["Colazione", "Pranzo", "Cena", "Spuntino"];
+// [etichetta, unità, indice nei valori n = [kcal, carboidrati, proteine, grassi], colore]
+const MACROS = [["Proteine", "g", 2, "prot"], ["Carboidrati", "g", 1, "carb"], ["Grassi", "g", 3, "fat"]];
 
 const $ = id => document.getElementById(id);
 
 const state = {
   recipes: [], profiles: [],
+  target: [1500, 110, 91, 73],   // riferimenti giornalieri, letti dal README se presenti
   filters: { q: "", cat: "", meal: "", protein: false, sort: "title" },
-  active: null,     // ricetta aperta
-  original: null,   // variante selezionata, valori della scheda
-  items: [],        // ingredienti modificabili
-  servings: 1,
-  listScroll: 0,
+  active: null, original: null, items: [], servings: 1, editing: false, tab: "ingredienti",
+  homeScroll: 0, comments: null,
 };
+
+// ---------------------------------------------------------------------------
+// Archivio locale
+// ---------------------------------------------------------------------------
+
+const store = {
+  get(key, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(STORAGE + key)); return v ?? fallback; } catch { return fallback; }
+  },
+  set(key, value) {
+    try {
+      if (value === null || value === undefined) localStorage.removeItem(STORAGE + key);
+      else localStorage.setItem(STORAGE + key, JSON.stringify(value));
+    } catch { /* archiviazione non disponibile: vale solo per questa visita */ }
+  },
+};
+const favorites = () => new Set(store.get("preferiti", []));
+const menu = () => { const m = store.get("menu", []); return Array.isArray(m) ? m : []; };
 
 // ---------------------------------------------------------------------------
 // Utilità
@@ -41,20 +71,29 @@ function el(tag, text, cls, ...children) {
   n.append(...children);
   return n;
 }
-
-function options(select, values) {
-  select.replaceChildren(...values.map(([value, name]) => { const o = el("option", name); o.value = value; return o; }));
+function button(text, cls, onclick, label) {
+  const b = el("button", text, cls);
+  b.type = "button";
+  if (onclick) b.onclick = onclick;
+  if (label) b.setAttribute("aria-label", label);
+  return b;
 }
 
-/** Numero all'italiana; kcal intere, grammi con un decimale. */
+/** Numeri all'italiana: kcal intere, grammi con un decimale. */
 function fmt(n, digits = 1) {
   return Number.isFinite(n) ? new Intl.NumberFormat("it-IT", { maximumFractionDigits: digits }).format(n) : "—";
 }
 const kcal = n => fmt(n, 0);
+/** Valore da incollare in un campo numerico: sempre lo stesso arrotondamento. */
+const exact = (n, i) => i === 0 ? String(Math.round(n)) : (Math.round(n * 10) / 10).toFixed(1).replace(".", ",");
 
-function categoryName(cat) { return CATEGORIES[cat] || cat.replaceAll("-", " "); }
+const categoryName = cat => CATEGORIES[cat]?.name || cat.replaceAll("-", " ");
+const emojiOf = r => EMOJI.find(([re]) => re.test(r.slug))?.[1] || CATEGORIES[r.cat]?.emoji || "🍽️";
+const recipeUrl = (r, key) => "#/r/" + r.slug + (key !== undefined ? "?v=" + encodeURIComponent(key) : "");
+const absoluteUrl = hash => location.href.split("#")[0] + hash;
+const nowMeal = () => { const h = new Date().getHours(); return h < 11 ? "Colazione" : h < 16 ? "Pranzo" : "Cena"; };
 
-/** Carica un file dal sito; se non c'è (es. anteprima locale) usa GitHub. */
+/** Carica un file dal sito; fuori da un'anteprima, se manca usa GitHub. */
 async function load(path) {
   try {
     const r = await fetch("./" + path);
@@ -64,6 +103,46 @@ async function load(path) {
   const r = await fetch(RAW + path);
   if (!r.ok) throw Error(path);
   return r.text();
+}
+
+async function copy(text, message = "Copiato") {
+  try { await navigator.clipboard.writeText(text); toast(message); }
+  catch { openSheet("Copia manualmente", el("textarea", text, "copy-area")); }
+}
+
+let toastTimer;
+function toast(message, action) {
+  const t = $("toast");
+  t.replaceChildren(el("span", message));
+  if (action) t.append(button(action[0], "toast-action", () => { t.hidden = true; action[1](); }));
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, action ? 5000 : 2200);
+}
+
+// Pannello dal basso
+function openSheet(title, content) {
+  $("sheet-title").textContent = title;
+  $("sheet-content").replaceChildren(content);
+  $("sheet").hidden = false;
+  document.body.classList.add("locked");
+  $("sheet").querySelector(".sheet-panel button, .sheet-panel input, .sheet-panel textarea")?.focus();
+}
+function closeSheet() { $("sheet").hidden = true; document.body.classList.remove("locked"); }
+$("sheet").addEventListener("click", e => { if (e.target.closest("[data-close]")) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+
+/** Stepper −/+ riutilizzabile. */
+function stepper(value, { min = 1, max = 100, step = 1, label = "", onchange }) {
+  const input = el("input");
+  Object.assign(input, { type: "number", min, max, step, value, inputMode: "decimal" });
+  input.setAttribute("aria-label", label);
+  const set = v => { v = Math.round(v / step) * step; if (v >= min && v <= max) { input.value = v; onchange(v); } };
+  input.oninput = () => { const v = Number(input.value); if (v >= min && v <= max) onchange(v); };
+  return el("div", null, "stepper",
+    button("−", "", () => set(Number(input.value) - step), label + ": meno"),
+    input,
+    button("+", "", () => set(Number(input.value) + step), label + ": più"));
 }
 
 // ---------------------------------------------------------------------------
@@ -156,29 +235,50 @@ function markdown(md, base, { headingShift = 1, checklist = false } = {}) {
 // ---------------------------------------------------------------------------
 
 async function start() {
+  greet();
   try {
     const [index, sources] = await Promise.all([load("README.md"), load("FONTI_NUTRIZIONALI.md")]);
     state.profiles = catalog(sources);
-    const list = paths(index);
-    const all = await Promise.allSettled(list.map(async p => parse(p, await load(p), state.profiles)));
+    const t = index.match(/\*\*([\d.]+) kcal · (\d+) g di carboidrati · (\d+) g di proteine · (\d+) g di grassi\*\*/);
+    if (t) state.target = t.slice(1).map(num);
+    const all = await Promise.allSettled(paths(index).map(async p => parse(p, await load(p), state.profiles)));
     state.recipes = all.filter(x => x.status === "fulfilled").map(x => x.value);
     all.filter(x => x.status === "rejected").forEach(x => console.error(x.reason));
     buildFilters();
-    renderList();
+    renderHome();
     const errors = all.length - state.recipes.length;
     if (errors) $("status").textContent += " · " + errors + " schede non leggibili: controlla il README e il formato Markdown.";
+    updateBadges();
     route();
   } catch (e) {
-    $("status").textContent = "Impossibile caricare il ricettario. Consulta la repository e riprova.";
+    $("status").textContent = "Impossibile caricare il ricettario. Controlla la connessione e riprova.";
     console.error(e);
   }
+}
+
+function greet() {
+  const h = new Date().getHours();
+  $("greeting").textContent = h < 12 ? "Buongiorno 👋" : h < 18 ? "Buon pomeriggio 👋" : "Buonasera 👋";
 }
 
 function parseHash() {
   const [path, query] = location.hash.replace(/^#\/?/, "").split("?");
   const params = new URLSearchParams(query || "");
   if (path.startsWith("r/")) return { view: "recipe", slug: path.slice(2), v: params.get("v") };
-  return { view: "list", cat: params.get("cat") };
+  if (["preferiti", "menu", "spesa"].includes(path)) return { view: path };
+  return { view: "home", cat: params.get("cat") };
+}
+
+function showView(name) {
+  const leavingHome = !$("view-home").hidden && name !== "home";
+  if (leavingHome) state.homeScroll = window.scrollY;
+  for (const v of ["home", "recipe", "preferiti", "menu", "spesa"]) $("view-" + v).hidden = v !== name;
+  document.body.dataset.view = name;
+  for (const a of $("tabbar").querySelectorAll("a")) {
+    if (a.dataset.view === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  if (name !== "recipe") state.active = null;
+  closeSheet();
 }
 
 function route() {
@@ -188,65 +288,61 @@ function route() {
     const r = state.recipes.find(x => x.slug === h.slug);
     if (r) return showRecipe(r, h.v);
   }
-  showList(h.cat);
-}
-
-function showList(cat) {
-  const wasDetail = !$("detail-view").hidden;
-  if (cat !== null && cat !== undefined && cat !== state.filters.cat) { state.filters.cat = cat; buildFilters(); renderList(); }
-  $("detail-view").hidden = true;
-  $("list-view").hidden = false;
-  document.title = "Ricette · Ricettario interattivo";
-  state.active = null;
-  if (wasDetail) window.scrollTo(0, state.listScroll);
+  if (h.view === "preferiti") { showView("preferiti"); renderFavorites(); window.scrollTo(0, 0); document.title = "Preferiti · Ricette"; return; }
+  if (h.view === "menu") { showView("menu"); renderMenu(); window.scrollTo(0, 0); document.title = "Il mio menu · Ricette"; return; }
+  if (h.view === "spesa") { showView("spesa"); renderSpesa(); window.scrollTo(0, 0); document.title = "Lista della spesa · Ricette"; return; }
+  const fromElsewhere = $("view-home").hidden;
+  showView("home");
+  document.title = "Ricette · il ricettario di casa";
+  if (h.cat !== null && h.cat !== state.filters.cat) { state.filters.cat = h.cat; buildFilters(); }
+  renderHome();
+  if (fromElsewhere) window.scrollTo(0, state.homeScroll);
 }
 
 window.addEventListener("hashchange", route);
 
-// I link interni alla pagina (indice, "vai al contenuto") scorrono senza cambiare vista.
+// I link interni alla pagina ("vai al contenuto") scorrono senza cambiare vista.
 document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]');
-  if (!a || a.getAttribute("href").startsWith("#/")) return;
+  if (!a || a.getAttribute("href").startsWith("#/") || a.getAttribute("href") === "#") return;
   const target = document.getElementById(a.getAttribute("href").slice(1));
   if (target) { e.preventDefault(); target.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
 
 // ---------------------------------------------------------------------------
-// Elenco
+// Catalogo
 // ---------------------------------------------------------------------------
 
 /** Versioni consigliate che rispettano i filtri. */
-function eligible(r) {
-  const { meal, protein } = state.filters;
+function eligible(r, filters = state.filters) {
+  const { meal, protein } = filters;
   return r.v.filter(v => v.recommended && (!meal || v.m.includes(meal)) && (!protein || v.n[2] >= 30));
+}
+
+function chip(label, pressed, onclick) {
+  const b = button(label, "chip", onclick);
+  b.setAttribute("aria-pressed", pressed);
+  return b;
 }
 
 function buildFilters() {
   const f = state.filters;
   const counts = {};
   state.recipes.forEach(r => { counts[r.cat] = (counts[r.cat] || 0) + 1; });
-  const chip = (value, label) => {
-    const b = el("button", label, "chip");
-    b.type = "button";
-    b.setAttribute("aria-pressed", f.cat === value);
-    b.onclick = () => { f.cat = f.cat === value ? "" : value; buildFilters(); renderList(); };
-    return b;
-  };
+  const cats = [...Object.keys(CATEGORIES).filter(k => counts[k]), ...Object.keys(counts).filter(k => !CATEGORIES[k])];
   $("category-chips").replaceChildren(
-    chip("", "Tutte · " + state.recipes.length),
-    ...Object.keys(CATEGORIES).filter(k => counts[k]).concat(Object.keys(counts).filter(k => !CATEGORIES[k]))
-      .map(k => chip(k, categoryName(k) + " · " + counts[k])));
+    chip("✨ Tutte", !f.cat, () => { f.cat = ""; buildFilters(); renderHome(); }),
+    ...cats.map(k => chip((CATEGORIES[k]?.emoji || "🍽️") + " " + categoryName(k), f.cat === k,
+      () => { f.cat = f.cat === k ? "" : k; buildFilters(); renderHome(); })));
   const meals = ["Pranzo", "Cena", "Colazione"].filter(m => state.recipes.some(r => r.v.some(v => v.m.includes(m))));
-  $("meal-seg").replaceChildren(...[["", "Tutti i pasti"], ...meals.map(m => [m, m])].map(([value, label]) => {
-    const b = el("button", label);
-    b.type = "button";
-    b.setAttribute("aria-pressed", f.meal === value);
-    b.onclick = () => { f.meal = value; buildFilters(); renderList(); };
-    return b;
-  }));
-  $("protein").checked = f.protein;
+  $("filter-chips").replaceChildren(
+    ...meals.map(m => chip(m === "Pranzo" ? "☀️ Pranzo" : m === "Cena" ? "🌙 Cena" : "☕ Colazione", f.meal === m,
+      () => { f.meal = f.meal === m ? "" : m; buildFilters(); renderHome(); })),
+    chip("💪 30 g+ proteine", f.protein, () => { f.protein = !f.protein; buildFilters(); renderHome(); }),
+    ...(f.q || f.cat || f.meal || f.protein ? [button("Azzera", "chip clear", () => {
+      Object.assign(f, { q: "", cat: "", meal: "", protein: false }); $("search").value = ""; buildFilters(); renderHome();
+    })] : []));
   $("sort").value = f.sort;
-  $("search").value = f.q;
 }
 
 function range(vs, i) {
@@ -254,119 +350,152 @@ function range(vs, i) {
   return f(lo) + (Math.round(lo) === Math.round(hi) ? "" : "–" + f(hi));
 }
 
+/** Scheda prodotto nel catalogo. */
 function card(r, vs = eligible(r)) {
-  const a = el("a", null, "card");
-  a.href = "#/r/" + r.slug + "?v=" + encodeURIComponent(vs[0].key);
+  if (!vs.length) vs = r.v.filter(v => v.recommended);
+  const rating = store.get("voto:" + r.slug, 0);
   const meals = [...new Set(vs.map(v => v.m))].join(" · ");
-  const kinds = r.parts ? r.parts.impasti.length + " impasti · " + r.parts.condimenti.length + " condimenti"
-    : r.v.length > 1 ? r.v.length + " versioni" : "";
-  a.append(
-    el("span", meals, "card-meal"),
-    el("strong", r.title, "card-title"),
-    el("span", null, "card-nums",
-      el("span", range(vs, 0) + " kcal"),
-      el("span", range(vs, 2) + " g proteine")),
-    el("small", "per porzione" + (kinds ? " · " + kinds : ""), "muted"));
-  return a;
+  const link = el("a", null, "card-link");
+  link.href = recipeUrl(r, vs[0].key);
+  link.append(
+    el("div", null, "tile cat-" + r.cat, el("span", emojiOf(r), "emoji"), el("span", range(vs, 0) + " kcal", "price-tag")),
+    el("div", null, "card-body",
+      el("span", meals, "card-meal"),
+      el("strong", r.title, "card-title"),
+      el("span", null, "card-foot",
+        el("span", range(vs, 2) + " g proteine", "pill prot"),
+        ...(rating ? [el("span", "★ " + rating, "pill star")] : []))));
+  const fav = favorites().has(r.slug);
+  const favBtn = button("", "card-fav", () => toggleFavorite(r, favBtn), fav ? "Togli dai preferiti" : "Aggiungi ai preferiti");
+  favBtn.setAttribute("aria-pressed", fav);
+  favBtn.append(heartIcon());
+  const add = button("+", "card-add", () => quickAdd(r, vs[0]), "Aggiungi " + r.title + " al menu");
+  return el("article", null, "card", link, favBtn, add);
 }
 
-function renderList() {
+function heartIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", "M12 20s-7-4.4-9.2-8.7C1.3 8.2 3.2 4.8 6.6 4.8c2 0 3.4 1.1 4.2 2.4h2.4c.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.3 3.4 3.8 6.5C19 15.6 12 20 12 20z");
+  svg.append(p);
+  return svg;
+}
+
+function toggleFavorite(r, btn) {
+  const f = favorites();
+  const on = !f.has(r.slug);
+  if (on) f.add(r.slug); else f.delete(r.slug);
+  store.set("preferiti", [...f]);
+  if (btn) { btn.setAttribute("aria-pressed", on); btn.setAttribute("aria-label", on ? "Togli dai preferiti" : "Aggiungi ai preferiti"); }
+  toast(on ? "Aggiunta ai preferiti ♥" : "Tolta dai preferiti");
+}
+
+function renderHome() {
   const f = state.filters, q = norm(f.q.trim());
   const filtered = state.recipes.filter(r => (!f.cat || r.cat === f.cat) && eligible(r).length && (!q || norm(r.title + " " + r.md).includes(q)));
   const metric = (r, i, fn) => fn(...eligible(r).map(v => v.n[i]));
   filtered.sort((a, b) => f.sort === "protein" ? metric(b, 2, Math.max) - metric(a, 2, Math.max)
     : f.sort === "energy" ? metric(a, 0, Math.min) - metric(b, 0, Math.min)
     : a.title.localeCompare(b.title, "it"));
-  const order = [...Object.keys(CATEGORIES), ...new Set(filtered.map(r => r.cat))];
-  const cats = [...new Set(order)].filter(c => filtered.some(r => r.cat === c));
-  $("recipes").replaceChildren(...cats.map(c => {
-    const items = filtered.filter(r => r.cat === c);
-    return el("section", null, "group",
-      el("h2", categoryName(c), "group-title", el("span", " " + items.length, "count")),
-      el("div", null, "grid", ...items.map(r => card(r))));
-  }));
-  const versions = filtered.reduce((s, r) => s + eligible(r).length, 0);
-  $("status").textContent = filtered.length + " di " + state.recipes.length + " ricette" + (versions > filtered.length ? " · " + versions + " versioni consigliate" : "");
-  $("clear").hidden = !(f.q || f.cat || f.meal || f.protein);
-  if (!filtered.length) $("recipes").append(el("p", "Nessuna ricetta corrisponde ai filtri.", "empty"));
+  $("recipes").replaceChildren(...filtered.map(r => card(r)));
+  $("status").textContent = filtered.length === state.recipes.length ? filtered.length + " ricette" : filtered.length + " di " + state.recipes.length + " ricette";
+  if (!filtered.length) $("recipes").append(el("p", "Nessuna ricetta con questi filtri. Prova ad azzerarli.", "empty"));
+
+  // Consigliati per il pasto in base all'ora, solo senza filtri attivi.
+  const meal = nowMeal() === "Colazione" ? "Pranzo" : nowMeal();
+  const picks = state.recipes.filter(r => eligible(r, { meal, protein: false }).length)
+    .sort((a, b) => Math.max(...eligible(b, { meal }).map(v => v.n[2])) - Math.max(...eligible(a, { meal }).map(v => v.n[2])))
+    .slice(0, 6);
+  $("suggested").hidden = Boolean(f.q || f.cat || f.meal || f.protein) || !picks.length;
+  $("suggested-title").textContent = (meal === "Pranzo" ? "☀️ Per il pranzo" : "🌙 Per la cena") + ", più proteiche";
+  $("suggested-list").replaceChildren(...picks.map(r => card(r, eligible(r, { meal }))));
+  updateBadges();
 }
 
-$("search").addEventListener("input", e => { state.filters.q = e.target.value; renderList(); });
-$("sort").addEventListener("input", e => { state.filters.sort = e.target.value; renderList(); });
-$("protein").addEventListener("input", e => { state.filters.protein = e.target.checked; renderList(); });
-$("clear").onclick = () => { Object.assign(state.filters, { q: "", cat: "", meal: "", protein: false }); buildFilters(); renderList(); };
+$("search").addEventListener("input", e => { state.filters.q = e.target.value; buildFilters(); renderHome(); });
+$("sort").addEventListener("input", e => { state.filters.sort = e.target.value; renderHome(); });
 document.addEventListener("keydown", e => {
   if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) {
     e.preventDefault();
-    if (!$("list-view").hidden) $("search").focus(); else location.hash = "#/";
+    if ($("view-home").hidden) location.hash = "#/";
+    setTimeout(() => $("search").focus(), 0);
   }
 });
 
+function renderFavorites() {
+  const f = favorites();
+  const list = state.recipes.filter(r => f.has(r.slug));
+  $("fav-list").replaceChildren(...list.map(r => card(r, r.v.filter(v => v.recommended))));
+  if (!list.length) $("fav-list").append(emptyState("💛", "Ancora nessun preferito", "Tocca il cuore su una ricetta per ritrovarla qui."));
+}
+
+function emptyState(emoji, title, text) {
+  const a = el("a", "Sfoglia le ricette", "button primary");
+  a.href = "#/";
+  return el("div", null, "empty-state", el("span", emoji, "empty-emoji"), el("strong", title), el("p", text, "muted"), a);
+}
+
 // ---------------------------------------------------------------------------
-// Scheda ricetta
+// Scheda prodotto
 // ---------------------------------------------------------------------------
 
 function showRecipe(r, key) {
-  if (!$("list-view").hidden) state.listScroll = window.scrollY;
   const variant = r.v.find(v => v.key === key) || r.v.find(v => v.recommended) || r.v[0];
   const sameRecipe = state.active === r;
+  showView("recipe");
   state.active = r;
-  $("list-view").hidden = true;
-  $("detail-view").hidden = false;
-  document.title = r.title + " · Ricettario";
+  document.title = r.title + " · Ricette";
   if (!sameRecipe) {
+    state.editing = false;
     $("detail-title").textContent = r.title;
-    $("crumb-cat").textContent = categoryName(r.cat);
-    $("crumb-cat").href = "#/?cat=" + r.cat;
+    $("appbar-title").textContent = r.title;
+    $("detail-cat").textContent = (CATEGORIES[r.cat]?.emoji || "") + " " + categoryName(r.cat);
+    $("hero").className = "hero-tile cat-" + r.cat;
+    $("hero-emoji").textContent = emojiOf(r);
     $("intro").replaceChildren(markdown(r.intro || "", r.path));
     $("intro").hidden = !r.intro;
     $("edit").href = REPO + "/edit/main/" + r.path;
     $("full").replaceChildren(markdown(r.md.replace(/^# .+$/m, ""), r.path));
-    $("copy-status").textContent = "";
+    const fav = favorites().has(r.slug);
+    $("fav").setAttribute("aria-pressed", fav);
+    notesTab();
     related();
+    selectTab("ingredienti", false);
   }
   selectVariant(variant);
   if (!sameRecipe) { window.scrollTo(0, 0); $("detail-title").focus({ preventScroll: true }); }
 }
 
-/** Selettore: impasto + condimento per le ricette componibili, altrimenti versione. */
+/** Selettore a chip: impasto + condimento per le ricette componibili, altrimenti versione. */
 function chooser() {
   const r = state.active, v = state.original, box = $("chooser");
   box.replaceChildren();
+  const row = (title, chips, hint) => el("div", null, "choice", el("span", title, "label"), el("div", null, "chips", ...chips), ...(hint ? [el("p", hint, "hint")] : []));
   if (r.parts) {
-    const base = el("select"); base.id = "base";
-    options(base, r.parts.impasti.map((x, i) => [i, x.title]));
-    base.value = v.base;
-    const top = el("select"); top.id = "top";
-    const rec = t => r.v.find(x => x.base === v.base && x.top === t)?.recommended;
-    options(top, [...r.parts.condimenti.map((x, i) => [i, x.title + (rec(i) ? " ★ consigliato" : "")]), [-1, "Nessun condimento (solo impasto)"]]);
-    top.value = v.top;
-    base.onchange = () => {
+    const impasti = r.parts.impasti.map((x, i) => chip(x.title.replace(/^Impasto /, ""), v.base === i, () => {
       // Cambiando impasto passa al suo condimento consigliato.
-      const b = Number(base.value);
-      const next = r.v.find(x => x.base === b && x.recommended) || r.v.find(x => x.base === b);
-      selectVariant(next);
-    };
-    top.onchange = () => selectVariant(r.v.find(x => x.base === v.base && x.top === Number(top.value)));
+      selectVariant(r.v.find(y => y.base === i && y.recommended) || r.v.find(y => y.base === i));
+    }));
+    const rec = t => r.v.find(x => x.base === v.base && x.top === t)?.recommended;
+    const condimenti = [...r.parts.condimenti.map((x, i) => [i, x.title]), [-1, "Senza condimento"]].map(([t, name]) =>
+      chip((rec(t) ? "★ " : "") + name, v.top === t, () => selectVariant(r.v.find(x => x.base === v.base && x.top === t))));
     const suggested = r.v.filter(x => x.base === v.base && x.recommended).map(x => r.parts.condimenti[x.top]?.title).filter(Boolean);
-    box.append(
-      el("label", "Impasto", "field", base),
-      el("label", "Condimento", "field", top),
-      el("p", suggested.length ? "Consigliato con questo impasto: " + suggested.join(" oppure ") + "." : "", "hint"));
+    box.append(row("Impasto", impasti), row("Condimento", condimenti, suggested.length ? "★ = consigliato con questo impasto" : ""));
   } else if (r.v.length > 1) {
-    const sel = el("select"); sel.id = "variant";
-    options(sel, r.v.map(x => [x.key, x.label]));
-    sel.value = v.key;
-    sel.onchange = () => selectVariant(r.v.find(x => x.key === sel.value));
-    box.append(el("label", "Versione", "field", sel));
+    box.append(row("Versione", r.v.map(x => {
+      const c = chip(x.label, x === v, () => selectVariant(x));
+      c.append(el("small", " · " + kcal(x.n[0]) + " kcal"));
+      return c;
+    })));
   }
 }
 
 function selectVariant(v) {
   state.original = v;
-  history.replaceState(null, "", "#/r/" + state.active.slug + "?v=" + encodeURIComponent(v.key));
+  history.replaceState(null, "", recipeUrl(state.active, v.key));
   const r = state.active;
-  // Etichette di servizio.
   const meta = r.parts
     ? [v.m === "Base" ? "Solo impasto" : v.m, v.servings + " porzioni", ...r.parts.impasti[v.base].meta.split(" · ").slice(2)]
     : r.meta.split(" · ");
@@ -375,7 +504,7 @@ function selectVariant(v) {
   chooser();
   loadItems();
   steps();
-  comparison();
+  sheetNotes();
 }
 
 /** Ingredienti della variante, con le eventuali modifiche salvate. */
@@ -384,7 +513,7 @@ function loadItems(ignoreSaved = false) {
   state.servings = v.servings;
   state.items = v.groups.flatMap((g, gi) => g.items.map(i => ({ ...i, g: gi, oldAmount: i.amount, oldProfile: i.profile, removed: false })));
   state.items.forEach((i, k) => { i.index = k; });
-  const saved = ignoreSaved ? null : readSaved();
+  const saved = ignoreSaved ? null : store.get(editKey(), null);
   if (saved && saved.key === v.key && Array.isArray(saved.items) && Array.isArray(saved.added) && saved.items.length === state.items.length && Number.isInteger(saved.servings) && saved.servings >= 1 && saved.servings <= 100) {
     state.servings = saved.servings;
     saved.items.forEach((s, k) => Object.assign(state.items[k], s));
@@ -394,118 +523,110 @@ function loadItems(ignoreSaved = false) {
   draw();
 }
 
-function storageKey() {
-  return STORAGE + state.active.slug + ":" + state.original.key;
-}
-
-function readSaved() {
-  try { return JSON.parse(localStorage.getItem(storageKey())); } catch { return null; }
-}
+const editKey = () => state.active.slug + ":" + state.original.key;
 
 function isModified() {
-  return state.servings !== state.original.servings ||
-    state.items.some(i => i.index === -1 || i.removed || i.amount !== i.oldAmount || i.profile !== i.oldProfile);
+  return state.servings !== state.original.servings || isCustom();
+}
+function isCustom() {
+  return state.items.some(i => i.index === -1 || i.removed || i.amount !== i.oldAmount || i.profile !== i.oldProfile);
 }
 
 function save() {
-  try {
-    const key = storageKey();
-    if (!isModified()) { localStorage.removeItem(key); return; }
-    const base = state.items.filter(i => i.index !== -1);
-    localStorage.setItem(key, JSON.stringify({
-      key: state.original.key, servings: state.servings,
-      items: base.map(i => ({ amount: i.amount, profile: i.profile, removed: i.removed })),
-      added: state.items.filter(i => i.index === -1).map(i => ({ name: i.name, amount: i.amount, unit: i.unit, profile: i.profile })),
-    }));
-  } catch { /* archiviazione non disponibile: le modifiche valgono solo per questa visita */ }
+  if (!isModified()) { store.set(editKey(), null); return; }
+  store.set(editKey(), {
+    key: state.original.key, servings: state.servings,
+    items: state.items.filter(i => i.index !== -1).map(i => ({ amount: i.amount, profile: i.profile, removed: i.removed })),
+    added: state.items.filter(i => i.index === -1).map(i => ({ name: i.name, amount: i.amount, unit: i.unit, profile: i.profile })),
+  });
 }
 
-/** Tabella degli ingredienti, raggruppata per sezione. */
+/** Elenco degli ingredienti, raggruppato; in modalità «Personalizza» diventa modificabile. */
 function draw() {
-  const v = state.original, factor = state.servings / v.servings, table = $("ingredients");
-  table.replaceChildren(el("thead", null, null, el("tr", null, null,
-    el("th", "Ingrediente"), el("th", "Quantità"), el("th", "Riferimento nutrizionale"), el("th", null, "sr-only-cell", el("span", "Azioni", "sr-only")))));
+  const v = state.original, factor = state.servings / v.servings, box = $("ingredients");
+  box.replaceChildren();
   const groups = v.groups.map((g, gi) => ({ ...g, gi })).concat([{ title: "Ingredienti aggiunti", role: "", gi: -1 }]);
   for (const g of groups) {
     const rows = state.items.filter(i => i.g === g.gi);
     if (!rows.length) continue;
-    const body = el("tbody", null, g.role ? "role-" + g.role : "");
-    if (g.title || g.role) body.append(groupHeader(g, rows));
-    rows.forEach(i => body.append(row(i, factor)));
-    table.append(body);
+    const section = el("section", null, "ing-group" + (g.role ? " role-" + g.role : ""));
+    if (g.title || g.role) section.append(groupHeader(g, rows));
+    const list = el("ul", null, "ing-list");
+    rows.forEach(i => list.append(state.editing ? editRow(i, factor) : viewRow(i, factor)));
+    section.append(list);
+    box.append(section);
   }
+  $("edit-tools").hidden = !state.editing;
+  $("edit-toggle").textContent = state.editing ? "✓ Fatto" : "✎ Personalizza";
+  $("edit-toggle").setAttribute("aria-pressed", state.editing);
   update();
 }
 
 function groupHeader(g, rows) {
-  const th = el("th", null, "group-head");
-  th.colSpan = 4;
-  const title = el("span", g.title || (g.role === "condimento" ? "Condimento" : "Impasto"), "group-name");
-  th.append(title);
+  const r = state.active;
+  const head = el("div", null, "group-head", el("span", g.title || (g.role === "condimento" ? "Condimento" : "Impasto"), "group-name"));
   if (g.role === "condimento") {
-    const r = state.active;
-    if (g.recommended) th.append(el("span", "★ Consigliato", "pill rec"));
-    else if (r.parts) th.append(el("span", "Abbinamento libero", "pill"));
-    // Per le schede non componibili il condimento si può escludere con un clic.
+    if (g.recommended) head.append(el("span", "★ Consigliato", "pill rec"));
+    else if (r.parts) head.append(el("span", "Abbinamento libero", "pill"));
+    // Nelle schede non componibili il condimento si può escludere con un tocco.
     if (!r.parts) {
       const all = rows.every(i => i.removed);
-      const b = el("button", all ? "Includi il condimento" : "Escludi il condimento", "link");
-      b.type = "button";
-      b.onclick = () => { rows.forEach(i => { i.removed = !all; }); draw(); };
-      th.append(b);
+      head.append(button(all ? "Includi" : "Escludi", "link", () => { rows.forEach(i => { i.removed = !all; }); draw(); }));
     }
   }
-  return el("tr", null, null, th);
+  return head;
 }
 
-function row(i, factor) {
+function displayName(i) {
+  const p = state.profiles[i.profile];
+  return i.index !== -1 && i.profile !== i.oldProfile && p ? p.name : i.name;
+}
+function displayQty(i, factor) {
+  if (i.amount === null) return i.quantity;
+  return fmt(i.amount * factor) + (i.max != null && i.amount === i.oldAmount ? "–" + fmt(i.max * factor) : "") + " " + i.unit;
+}
+
+function viewRow(i, factor) {
+  const li = el("li", null, "ing" + (i.removed ? " removed" : ""));
+  const name = el("span", displayName(i), "ing-name");
+  if (i.index !== -1 && i.profile !== i.oldProfile) name.append(el("small", "al posto di: " + i.name));
+  if (/\(/.test(i.quantity) && i.amount !== null) name.append(el("small", i.quantity.replace(/^[^(]*/, "")));
+  li.append(name, el("span", i.removed ? "rimosso" : displayQty(i, factor), "ing-qty"));
+  return li;
+}
+
+function editRow(i, factor) {
   const p = state.profiles;
-  const tr = el("tr", null, i.removed ? "removed" : "");
-  // Nome
-  const swapped = i.profile !== i.oldProfile && p[i.profile] && i.index !== -1;
-  const name = el("td", null, "name", el("span", i.name));
-  if (swapped) name.append(el("small", "→ sostituito con " + p[i.profile].name, "swap"));
-  if (i.removed) name.append(el("small", "rimosso", "swap"));
+  const li = el("li", null, "ing edit" + (i.removed ? " removed" : ""));
   // Quantità
-  const qty = el("td", null, "qty");
   const input = el("input");
   Object.assign(input, { type: "number", min: 0, step: "any", inputMode: "decimal", disabled: i.removed });
   input.setAttribute("aria-label", "Quantità di " + i.name + " in " + i.unit);
   input.value = i.amount === null ? "" : +(i.amount * factor).toFixed(2);
   input.oninput = () => { i.amount = input.value === "" ? null : Math.max(0, Number(input.value)) / factor; update(); };
-  input.onchange = () => draw();
-  qty.append(el("span", null, "qty-line", input, el("span", i.amount === null ? "" : i.unit, "unit")));
-  if (i.amount === null) qty.append(el("small", i.quantity));
-  else if (i.max != null) qty.append(el("small", "Scheda: " + fmt(i.oldAmount * factor) + "–" + fmt(i.max * factor) + " " + i.unit));
-  else if (/\(/.test(i.quantity)) qty.append(el("small", i.quantity.replace(/^[^(]*/, "")));
   // Riferimento nutrizionale / sostituzione
-  const ref = el("td", null, "ref");
   const sel = el("select");
-  sel.setAttribute("aria-label", "Riferimento nutrizionale per " + i.name);
+  sel.setAttribute("aria-label", "Sostituisci " + i.name);
   const candidates = p.map((x, j) => [j, x.name]).filter(([j]) => p[j].unit === i.unit || p[j].unit === "both");
   const reference = p[i.oldProfile], family = reference && familyOf(reference.name);
   const better = family ? candidates.filter(([j]) => j !== i.oldProfile && familyOf(p[j].name) === family && p[j].n[2] > reference.n[2])
     .sort((a, b) => p[b[0]].n[2] - p[a[0]].n[2]) : [];
-  options(sel, [[-1, "Nessun riferimento"], ...better.map(([j, n]) => [j, "↑ più proteine: " + n]), ...candidates.filter(([j]) => !better.some(([k]) => j === k))]);
+  const opts = [[-1, "Nessun riferimento"], ...better.map(([j, n]) => [j, "↑ più proteine: " + n]), ...candidates.filter(([j]) => !better.some(([k]) => j === k))];
+  sel.replaceChildren(...opts.map(([value, name]) => { const o = el("option", name); o.value = value; return o; }));
   sel.value = i.profile;
   sel.disabled = i.removed;
   sel.onchange = () => { i.profile = Number(sel.value); if (i.index === -1) i.name = p[i.profile]?.name || "Ingrediente aggiunto"; draw(); };
-  ref.append(sel);
   const info = p[i.profile];
-  if (info) {
-    const cap = el("small", fmt(info.n[0], 0) + " kcal · " + fmt(info.n[2]) + " g proteine per 100 " + (i.unit === "ml" ? "ml" : "g"));
-    const url = info.source.match(/https?:\/\/[^\s)]+/)?.[0];
-    if (url) { const a = el("a", "fonte"); Object.assign(a, { href: url, target: "_blank", rel: "noopener" }); cap.append(" · ", a); }
-    ref.append(cap);
-  }
-  // Azioni
-  const act = el("td", null, "act");
-  const b = el("button", i.index === -1 ? "Elimina" : i.removed ? "Ripristina" : "Rimuovi", "small");
-  b.type = "button";
-  b.onclick = () => { if (i.index === -1) state.items.splice(state.items.indexOf(i), 1); else i.removed = !i.removed; draw(); };
-  act.append(b);
-  tr.append(name, qty, ref, act);
-  return tr;
+  const caption = info ? el("small", fmt(info.n[0], 0) + " kcal · " + fmt(info.n[2]) + " g prot. per 100 " + (i.unit === "ml" ? "ml" : "g")) : el("small", "Senza riferimento i valori non si possono ricalcolare.");
+  const remove = button(i.index === -1 ? "Elimina" : i.removed ? "Ripristina" : "Rimuovi", "link",
+    () => { if (i.index === -1) state.items.splice(state.items.indexOf(i), 1); else i.removed = !i.removed; draw(); });
+  li.append(
+    el("div", null, "edit-top", el("span", displayName(i), "ing-name"), remove),
+    el("div", null, "edit-fields",
+      el("label", null, "qty-field", input, el("span", i.amount === null && i.index !== -1 ? i.quantity : i.unit, "unit")),
+      sel),
+    caption);
+  return li;
 }
 
 /** Famiglie per suggerire alternative più proteiche. */
@@ -534,30 +655,39 @@ function totals() {
   return { n, issues };
 }
 
+/** Peso indicativo di una porzione: ingredienti pesati a crudo, acqua esclusa. */
+function portionWeight() {
+  const w = state.items.filter(i => !i.removed && i.amount !== null && !/^acqua/i.test(i.name)).reduce((s, i) => s + i.amount, 0);
+  return w / state.original.servings;
+}
+
 function update() {
   const { n, issues } = totals(), o = state.original, bad = issues.length > 0;
-  $("metrics").replaceChildren(...MACROS.map(([label, unit, i]) => el("div", null, i === 0 ? "metric main" : "metric",
-    el("small", label),
-    el("b", bad ? "—" : (i ? fmt(n[i]) : kcal(n[i])) + " " + unit),
-    el("small", bad ? "calcolo incompleto" : "totale " + (i ? fmt(n[i] * state.servings) : kcal(n[i] * state.servings)) + " " + unit))));
+  state.current = bad ? null : n;
+  $("price").textContent = bad ? "— kcal" : kcal(n[0]) + " kcal";
+  $("cta-kcal").textContent = bad ? "—" : kcal(n[0]) + " kcal";
+  $("macro-pills").replaceChildren(...MACROS.map(([label, unit, i, cls]) =>
+    el("span", null, "macro " + cls, el("b", bad ? "—" : fmt(n[i]) + " " + unit), el("small", label))));
+  // Ripartizione dell'energia tra i macronutrienti (4 / 4 / 9 kcal per grammo).
+  const e = bad ? [0, 0, 0] : [n[2] * 4, n[1] * 4, n[3] * 9], sum = e.reduce((a, b) => a + b, 0) || 1;
+  $("macro-bar").replaceChildren(...MACROS.map(([, , , cls], k) => { const s = el("span", null, cls); s.style.width = (e[k] / sum * 100) + "%"; return s; }));
+  $("macro-bar").setAttribute("aria-label", "Energia da proteine " + Math.round(e[0] / sum * 100) + "%, carboidrati " + Math.round(e[1] / sum * 100) + "%, grassi " + Math.round(e[2] / sum * 100) + "%");
   // Limiti del pasto
   const meals = Object.keys(LIMITS).filter(m => o.m.includes(m));
   $("limits").replaceChildren(...(bad ? [] : meals.map(m => {
     const lim = LIMITS[m], pct = Math.min(100, n[0] / lim * 100), over = n[0] > lim;
     const bar = el("div", null, "meter" + (over ? " over" : ""), el("span"));
     bar.firstChild.style.width = pct + "%";
-    bar.setAttribute("role", "img");
-    bar.setAttribute("aria-label", "Limite " + m + " " + Math.round(pct) + "%");
     return el("div", null, "limit",
-      el("small", m + ": " + kcal(n[0]) + " di " + lim + " kcal · " + (over ? "oltre di " + kcal(n[0] - lim) : "margine " + kcal(lim - n[0]))),
+      el("small", (over ? "⚠️ " : "✓ ") + m + ": " + kcal(n[0]) + " di " + lim + " kcal · " + (over ? "oltre di " + kcal(n[0] - lim) : "margine " + kcal(lim - n[0]))),
       bar);
   })));
-  const modified = isModified();
   $("notice").textContent = [o.notes, bad ? "Valori non calcolabili per: " + issues.join(", ") + "." : "",
-    modified && state.items.some(i => i.removed || i.profile !== i.oldProfile || i.index === -1) ? "Ricetta personalizzata: verifica il procedimento." : ""].filter(Boolean).join(" ");
-  $("saved").textContent = modified ? "Modifiche salvate in questo browser." : "";
-  $("reset").hidden = !modified;
+    isCustom() ? "Versione personalizzata: verifica il procedimento." : ""].filter(Boolean).join(" ");
+  $("saved").textContent = isModified() ? "Le tue modifiche sono salvate su questo dispositivo." : "";
+  $("reset").hidden = !isModified();
   save();
+  exportCard();
 }
 
 function steps() {
@@ -568,56 +698,389 @@ function steps() {
   if (!box.children.length) box.append(el("p", "Consulta la scheda completa."));
 }
 
-function comparison() {
-  const r = state.active, cur = state.original;
-  $("comparison").replaceChildren(...r.v.map(v => {
-    const a = el("a", (r.parts && v.recommended ? "★ " : "") + v.label);
-    a.href = "#/r/" + r.slug + "?v=" + encodeURIComponent(v.key);
-    a.onclick = e => { e.preventDefault(); selectVariant(v); document.querySelector(".side").scrollIntoView({ behavior: "smooth", block: "start" }); };
-    const tr = el("tr", null, v === cur ? "current" : "", el("td", null, null, a));
-    [0, 2, 1, 3].forEach(i => tr.append(el("td", i ? fmt(v.n[i]) + " g" : kcal(v.n[i]))));
-    return tr;
-  }));
-}
-
 function related() {
   const r = state.active;
   const others = state.recipes.filter(x => x !== r && x.cat === r.cat)
-    .sort((a, b) => Math.max(...b.v.map(v => v.n[2])) - Math.max(...a.v.map(v => v.n[2])));
-  $("related").replaceChildren(...others.map(r => card(r, r.v.filter(v => v.recommended))));
-  $("sec-altre").hidden = !others.length;
+    .concat(state.recipes.filter(x => x !== r && x.cat !== r.cat).slice(0, 2))
+    .slice(0, 6);
+  $("related").replaceChildren(...others.map(x => card(x, x.v.filter(v => v.recommended))));
+  $("related-box").hidden = !others.length;
 }
 
-// Controlli della scheda
+// Schede (tab)
+function selectTab(name, focus = true) {
+  state.tab = name;
+  for (const b of $("tabs").querySelectorAll("button")) {
+    const on = b.dataset.tab === name;
+    b.setAttribute("aria-selected", on);
+    b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  }
+  for (const t of ["ingredienti", "preparazione", "note", "app"]) $("tab-" + t).hidden = t !== name;
+  if (name === "note") loadComments();
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) selectTab(b.dataset.tab, false); });
+$("tabs").addEventListener("keydown", e => {
+  if (!["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+  const tabs = [...$("tabs").querySelectorAll("button")], i = tabs.findIndex(b => b.dataset.tab === state.tab);
+  selectTab(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].dataset.tab);
+});
+
+// ---------------------------------------------------------------------------
+// Note, voto e commenti
+// ---------------------------------------------------------------------------
+
+function notesTab() {
+  const r = state.active;
+  const rating = store.get("voto:" + r.slug, 0);
+  $("stars").replaceChildren(...[1, 2, 3, 4, 5].map(k => {
+    const b = button(k <= rating ? "★" : "☆", "star" + (k <= rating ? " on" : ""), () => {
+      const now = store.get("voto:" + r.slug, 0) === k ? 0 : k;
+      store.set("voto:" + r.slug, now || null);
+      notesTab();
+      toast(now ? "Voto salvato: " + now + "/5" : "Voto tolto");
+    }, k + " stelle su 5");
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", k === rating);
+    return b;
+  }));
+  $("my-rating").textContent = rating ? "★".repeat(rating) + "☆".repeat(5 - rating) + "  il tuo voto" : "";
+  $("my-note").value = store.get("nota:" + r.slug, "");
+  const issueTitle = "Commento: " + r.title;
+  const issueBody = "Ricetta: " + r.slug + "\n\nScrivi qui il tuo commento (cosa è piaciuto, cosa cambieresti, com'è venuta).\n";
+  $("comment-new").href = REPO + "/issues/new?title=" + encodeURIComponent(issueTitle) + "&body=" + encodeURIComponent(issueBody);
+  $("comments").replaceChildren(el("p", "I commenti si caricano quando apri questa sezione.", "muted small"));
+}
+$("my-note").addEventListener("input", e => { if (state.active) store.set("nota:" + state.active.slug, e.target.value.trim() ? e.target.value : null); });
+
+function sheetNotes() {
+  const r = state.active, v = state.original;
+  const md = [...(v.sheetNotes || [])].join("\n\n");
+  $("sheet-notes").replaceChildren(md ? markdown(md, r.path) : el("p", "Nessuna nota per questa versione.", "muted"));
+}
+
+/** Commenti pubblici: issue GitHub aperte che citano la ricetta. Una sola richiesta per visita. */
+async function loadComments() {
+  const r = state.active, box = $("comments");
+  if (!r) return;
+  try {
+    if (!state.comments) {
+      box.replaceChildren(el("p", "Caricamento commenti…", "muted small"));
+      const res = await fetch(ISSUES_API, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw Error("HTTP " + res.status);
+      state.comments = (await res.json()).filter(i => !i.pull_request);
+    }
+    if (state.active !== r) return;
+    const mine = state.comments.filter(i => (i.body || "").includes("Ricetta: " + r.slug) || i.title === "Commento: " + r.title);
+    box.replaceChildren(...mine.map(i => {
+      const text = (i.body || "").replace("Ricetta: " + r.slug, "").replace(/Scrivi qui il tuo commento[^\n]*\n?/, "").trim();
+      const a = el("a", i.comments ? i.comments + " risposte" : "Rispondi", "small");
+      Object.assign(a, { href: i.html_url, target: "_blank", rel: "noopener" });
+      return el("article", null, "comment",
+        el("div", null, "comment-head", el("strong", i.user?.login || "anonimo"), el("span", new Date(i.created_at).toLocaleDateString("it-IT"), "muted small")),
+        el("p", text.length > 400 ? text.slice(0, 400) + "…" : text || "(senza testo)"),
+        a);
+    }));
+    if (!mine.length) box.append(el("p", "Ancora nessun commento: sii il primo!", "muted"));
+  } catch (e) {
+    box.replaceChildren(el("p", "Commenti non disponibili in questo momento.", "muted small"));
+    console.warn("Commenti", e);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Esportazione per le app conta calorie
+// ---------------------------------------------------------------------------
+
+function foodName(r, v) {
+  return r.title + (r.v.length > 1 ? " – " + v.label : "");
+}
+
+function exportCard() {
+  const r = state.active, v = state.original, n = state.current;
+  const box = $("export");
+  if (!n) { box.replaceChildren(el("p", "Completa i dati degli ingredienti per esportare i valori.", "muted")); return; }
+  const weight = portionWeight();
+  const fields = [
+    ["Nome", foodName(r, v)],
+    ["Porzione", "1 porzione"],
+    ["Energia", exact(n[0], 0), "kcal"],
+    ["Carboidrati", exact(n[1], 1), "g"],
+    ["Proteine", exact(n[2], 2), "g"],
+    ["Grassi", exact(n[3], 3), "g"],
+  ];
+  box.replaceChildren(
+    ...(isCustom() ? [el("p", "Valori della tua versione personalizzata.", "pill rec")] : []),
+    ...fields.map(([label, value, unit], k) => el("div", null, "field-row" + (k === 0 ? " name" : ""),
+      el("span", label, "field-label"),
+      el("span", null, "field-value", el("b", value), ...(unit ? [el("small", " " + unit)] : [])),
+      button("Copia", "copy-btn", () => copy(value, label + " copiato"), "Copia " + label))),
+    ...(weight > 0 ? [el("p", "Peso indicativo di una porzione: circa " + kcal(weight) + " g di ingredienti a crudo, acqua esclusa. Il peso cotto cambia: per l’app usa «1 porzione» come unità.", "muted small")] : []));
+}
+
+function exportText(r, v, n, extra = "") {
+  return [foodName(r, v), "Porzione: 1 porzione" + extra,
+    "Energia: " + exact(n[0], 0) + " kcal", "Carboidrati: " + exact(n[1], 1) + " g",
+    "Proteine: " + exact(n[2], 2) + " g", "Grassi: " + exact(n[3], 3) + " g"].join("\n");
+}
+
+$("export-copy").onclick = () => { if (state.current) copy(exportText(state.active, state.original, state.current) + "\n" + absoluteUrl(recipeUrl(state.active, state.original.key)), "Valori copiati"); };
+$("export-share").onclick = () => share(exportText(state.active, state.original, state.current || state.original.n));
+$("share").onclick = () => share(state.active.title + " · " + kcal((state.current || state.original.n)[0]) + " kcal a porzione");
+
+async function share(text) {
+  const url = absoluteUrl(recipeUrl(state.active, state.original.key));
+  if (navigator.share) { try { await navigator.share({ title: state.active.title, text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  copy(text + "\n" + url, "Copiato: puoi incollarlo dove vuoi");
+}
+
+// ---------------------------------------------------------------------------
+// Menu del giorno (il «carrello»)
+// ---------------------------------------------------------------------------
+
+/** Istantanea di una ricetta per il menu: valori per porzione e ingredienti per la spesa. */
+function snapshot(r, v, n, items, cook, custom) {
+  const factor = cook / v.servings;
+  return {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    slug: r.slug, key: v.key, title: r.title, label: r.v.length > 1 ? v.label : "", emoji: emojiOf(r),
+    n: n.map(x => Math.round(x * 10) / 10), custom, cook,
+    ingredients: items.filter(i => !i.removed).map(i => ({ name: displayName(i), amount: i.amount === null ? null : i.amount * factor, unit: i.unit, quantity: i.quantity })),
+  };
+}
+
+function defaultMeal(v) {
+  const now = nowMeal();
+  const options = MEALS.filter(m => v.m.includes(m));
+  return options.includes(now) ? now : options[0] || now;
+}
+
+function addToMenu(entry, meal, eat) {
+  const m = menu();
+  m.push({ ...entry, meal, eat });
+  store.set("menu", m);
+  updateBadges();
+  toast("Aggiunto a " + meal.toLowerCase() + " · " + kcal(entry.n[0] * eat) + " kcal", ["Menu", () => { location.hash = "#/menu"; }]);
+}
+
+/** Aggiunta rapida dal catalogo: versione consigliata, valori della scheda, 1 porzione. */
+function quickAdd(r, v) {
+  const items = v.groups.flatMap(g => g.items.map(i => ({ ...i, index: 0, oldProfile: i.profile, removed: false })));
+  addToMenu(snapshot(r, v, v.n, items, v.servings, false), defaultMeal(v), 1);
+}
+
+/** Pannello «Aggiungi al menu» dalla scheda prodotto. */
+$("cta-add").onclick = () => {
+  const r = state.active, v = state.original, n = state.current;
+  if (!n) { toast("Completa i dati degli ingredienti prima di aggiungere"); return; }
+  let meal = defaultMeal(v), eat = 1;
+  const total = el("b");
+  const refresh = () => { total.textContent = kcal(n[0] * eat) + " kcal"; };
+  const mealChips = el("div", null, "chips");
+  const drawMeals = () => mealChips.replaceChildren(...MEALS.map(m => chip(m, m === meal, () => { meal = m; drawMeals(); })));
+  drawMeals();
+  refresh();
+  const add = button("Aggiungi al menu", "primary block", () => {
+    addToMenu(snapshot(r, v, n, state.items, state.servings, isCustom()), meal, eat);
+    closeSheet();
+  });
+  openSheet("Aggiungi al menu", el("div", null, "stack",
+    el("p", null, "sheet-item", el("span", emojiOf(r), "mini-emoji"), el("span", null, null, el("strong", r.title), el("br"), el("small", r.v.length > 1 ? v.label : "", "muted"))),
+    el("span", "Pasto", "label"), mealChips,
+    el("div", null, "row-between", el("span", "Porzioni che mangi", "label"),
+      stepper(1, { min: 0.5, max: 20, step: 0.5, label: "Porzioni che mangi", onchange: x => { eat = x; refresh(); } })),
+    el("div", null, "row-between total-line", el("span", "Totale"), total),
+    add));
+};
+
+function dayTotals(items = menu()) {
+  return items.reduce((t, x) => t.map((s, j) => s + x.n[j] * x.eat), [0, 0, 0, 0]);
+}
+
+function updateBadges() {
+  const m = menu();
+  $("menu-badge").hidden = !m.length;
+  $("menu-badge").textContent = m.length;
+  const pill = $("day-pill");
+  pill.hidden = !m.length;
+  if (m.length) pill.textContent = "🍽️ " + kcal(dayTotals(m)[0]) + " / " + kcal(state.target[0]) + " kcal";
+}
+
+function ring(value, target) {
+  const pct = Math.min(1, value / target), r = 42, c = 2 * Math.PI * r;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("class", "ring" + (value > target ? " over" : ""));
+  svg.setAttribute("aria-hidden", "true");
+  const bg = document.createElementNS(ns, "circle"), fg = document.createElementNS(ns, "circle");
+  for (const x of [bg, fg]) { x.setAttribute("cx", 50); x.setAttribute("cy", 50); x.setAttribute("r", r); }
+  bg.setAttribute("class", "ring-bg");
+  fg.setAttribute("class", "ring-fg");
+  fg.setAttribute("stroke-dasharray", c);
+  fg.setAttribute("stroke-dashoffset", c * (1 - pct));
+  svg.append(bg, fg);
+  return svg;
+}
+
+function renderMenu() {
+  const m = menu(), t = dayTotals(m), target = state.target;
+  $("menu-actions").hidden = !m.length;
+  if (!m.length) {
+    $("menu-summary").replaceChildren();
+    $("menu-list").replaceChildren(emptyState("🧺", "Il menu è vuoto", "Tocca «+» su una ricetta o «Aggiungi al menu» nella scheda per comporre la giornata."));
+    return;
+  }
+  const left = target[0] - t[0];
+  $("menu-summary").replaceChildren(
+    el("div", null, "ring-box", ring(t[0], target[0]),
+      el("div", null, "ring-text", el("b", kcal(t[0])), el("small", "di " + kcal(target[0]) + " kcal")),
+      el("p", left >= 0 ? "Ti restano " + kcal(left) + " kcal" : "Oltre di " + kcal(-left) + " kcal", "ring-caption")),
+    el("div", null, "summary-macros", ...MACROS.map(([label, unit, i, cls], k) => {
+      const tg = target[[2, 1, 3][k]], val = t[i];
+      const bar = el("div", null, "meter " + cls + (val > tg ? " over" : ""), el("span"));
+      bar.firstChild.style.width = Math.min(100, val / tg * 100) + "%";
+      return el("div", null, "summary-macro", el("div", null, "row-between", el("span", label), el("small", fmt(val) + " / " + fmt(tg) + " " + unit)), bar);
+    })));
+  const list = $("menu-list");
+  list.replaceChildren();
+  for (const meal of MEALS) {
+    const items = m.filter(x => x.meal === meal);
+    if (!items.length) continue;
+    const mt = dayTotals(items);
+    list.append(el("h2", null, "meal-title", el("span", meal), el("small", kcal(mt[0]) + " kcal", "muted")));
+    for (const x of items) {
+      const link = el("a", null, "menu-name", el("strong", x.title), ...(x.label ? [el("small", x.label)] : []), ...(x.custom ? [el("small", "personalizzata", "pill rec")] : []));
+      link.href = "#/r/" + x.slug + "?v=" + encodeURIComponent(x.key);
+      list.append(el("article", null, "menu-item",
+        el("span", x.emoji, "mini-emoji"),
+        el("div", null, "menu-main", link,
+          el("span", kcal(x.n[0] * x.eat) + " kcal · " + fmt(x.n[2] * x.eat) + " g proteine", "muted small")),
+        el("div", null, "menu-side",
+          stepper(x.eat, { min: 0.5, max: 20, step: 0.5, label: "Porzioni di " + x.title, onchange: v => setMenu(x.id, { eat: v }) }),
+          button("Rimuovi", "link danger", () => removeFromMenu(x.id)))));
+    }
+  }
+}
+
+function setMenu(id, patch) {
+  store.set("menu", menu().map(x => x.id === id ? { ...x, ...patch } : x));
+  updateBadges();
+  renderMenu();
+}
+function removeFromMenu(id) {
+  const before = menu();
+  store.set("menu", before.filter(x => x.id !== id));
+  updateBadges();
+  renderMenu();
+  toast("Rimossa dal menu", ["Annulla", () => { store.set("menu", before); updateBadges(); renderMenu(); }]);
+}
+$("menu-clear").onclick = () => {
+  const before = menu();
+  store.set("menu", []);
+  updateBadges();
+  renderMenu();
+  toast("Menu svuotato", ["Annulla", () => { store.set("menu", before); updateBadges(); renderMenu(); }]);
+};
+
+/** Riepilogo del menu: una scheda per alimento da creare nell'app, più i totali. */
+$("menu-export").onclick = () => {
+  const m = menu(), t = dayTotals(m);
+  const lines = [];
+  const box = el("div", null, "stack");
+  box.append(el("p", "Per ogni piatto crea (una volta sola) un alimento personalizzato con i valori di 1 porzione, poi registralo nel diario con il numero di porzioni indicato.", "muted small"));
+  for (const x of m) {
+    const name = x.title + (x.label ? " – " + x.label : "");
+    const text = [name, "Porzione: 1 porzione", "Energia: " + exact(x.n[0], 0) + " kcal", "Carboidrati: " + exact(x.n[1], 1) + " g",
+      "Proteine: " + exact(x.n[2], 2) + " g", "Grassi: " + exact(x.n[3], 3) + " g"].join("\n");
+    lines.push(x.meal.toUpperCase() + " · " + fmt(x.eat) + (x.eat === 1 ? " porzione" : " porzioni"), text, "");
+    box.append(el("article", null, "export-mini",
+      el("div", null, "row-between", el("strong", x.emoji + " " + name), el("span", x.meal + " · ×" + fmt(x.eat), "pill")),
+      el("p", "1 porzione: " + exact(x.n[0], 0) + " kcal · C " + exact(x.n[1], 1) + " g · P " + exact(x.n[2], 2) + " g · G " + exact(x.n[3], 3) + " g", "small"),
+      button("Copia questo alimento", "ghost small-btn", () => copy(text, "Alimento copiato"))));
+  }
+  lines.push("TOTALE GIORNATA", "Energia: " + kcal(t[0]) + " kcal · Carboidrati: " + fmt(t[1]) + " g · Proteine: " + fmt(t[2]) + " g · Grassi: " + fmt(t[3]) + " g");
+  box.append(
+    el("p", "Totale: " + kcal(t[0]) + " kcal · C " + fmt(t[1]) + " g · P " + fmt(t[2]) + " g · G " + fmt(t[3]) + " g", "total-line"),
+    button("Copia tutto il riepilogo", "primary block", () => copy(lines.join("\n"), "Riepilogo copiato")));
+  openSheet("Riepilogo per l’app", box);
+};
+
+// ---------------------------------------------------------------------------
+// Lista della spesa
+// ---------------------------------------------------------------------------
+
+function shoppingList() {
+  const map = new Map();
+  for (const x of menu()) {
+    for (const i of x.ingredients || []) {
+      if (/^acqua|^sale\b/i.test(i.name)) continue;
+      const key = norm(i.name.split(",")[0].replace(/\s+(per|da|nell|ungere).*$/, "")) + "|" + i.unit;
+      const base = i.name.split(",")[0];
+      const cur = map.get(key) || { name: base.charAt(0).toUpperCase() + base.slice(1), unit: i.unit, amount: 0, qb: false, from: new Set() };
+      if (i.amount === null) cur.qb = true; else cur.amount += i.amount;
+      cur.from.add(x.title);
+      map.set(key, cur);
+    }
+  }
+  return [...map.entries()].map(([key, v]) => ({ key, ...v })).sort((a, b) => a.name.localeCompare(b.name, "it"));
+}
+
+function renderSpesa() {
+  const list = shoppingList(), checks = store.get("spesa", {});
+  $("spesa-actions").hidden = !list.length;
+  if (!list.length) { $("spesa-list").replaceChildren(emptyState("🛒", "Nessun ingrediente", "Aggiungi ricette al menu: qui trovi tutto quello che serve comprare.")); return; }
+  $("spesa-list").replaceChildren(el("ul", null, "shop-list", ...list.map(i => {
+    const box = el("input");
+    box.type = "checkbox";
+    box.checked = Boolean(checks[i.key]);
+    box.onchange = () => { const c = store.get("spesa", {}); if (box.checked) c[i.key] = 1; else delete c[i.key]; store.set("spesa", c); li.classList.toggle("done", box.checked); };
+    const qty = (i.amount ? fmt(i.amount, i.amount < 10 ? 1 : 0) + " " + i.unit : "") + (i.qb ? (i.amount ? " + " : "") + "q.b." : "");
+    const li = el("li", null, box.checked ? "done" : "",
+      el("label", null, null, box, el("span", null, "shop-name", el("span", i.name), el("small", [...i.from].join(" · "), "muted")), el("b", qty)));
+    return li;
+  })));
+}
+$("spesa-copy").onclick = () => copy(shoppingList().map(i => "- " + i.name + ": " + (i.amount ? fmt(i.amount, i.amount < 10 ? 1 : 0) + " " + i.unit : "") + (i.qb ? " q.b." : "")).join("\n"), "Lista copiata");
+$("spesa-reset").onclick = () => { store.set("spesa", null); renderSpesa(); };
+
+// ---------------------------------------------------------------------------
+// Controlli della scheda prodotto
+// ---------------------------------------------------------------------------
+
 function setServings(n) {
   if (Number.isInteger(n) && n >= 1 && n <= 100) { state.servings = n; $("servings").value = n; draw(); }
 }
 $("servings").oninput = () => setServings(Number($("servings").value));
 $("less").onclick = () => setServings(state.servings - 1);
 $("more").onclick = () => setServings(state.servings + 1);
-$("reset").onclick = () => { try { localStorage.removeItem(storageKey()); } catch { } loadItems(true); };
+$("reset").onclick = () => { store.set(editKey(), null); loadItems(true); toast("Ricetta originale ripristinata"); };
+$("edit-toggle").onclick = () => { state.editing = !state.editing; draw(); };
 $("add").onclick = () => {
   state.items.push({ name: "Ingrediente aggiunto", amount: 0, oldAmount: 0, unit: "g", max: null, quantity: "q.b.", profile: -1, oldProfile: -1, index: -1, g: -1 });
   draw();
-  const inputs = $("ingredients").querySelectorAll("tbody:last-child select");
-  inputs[inputs.length - 1]?.focus();
+  const sel = $("ingredients").querySelectorAll("select");
+  sel[sel.length - 1]?.focus();
 };
-$("print").onclick = () => window.print();
-$("copy").onclick = async () => {
-  const factor = state.servings / state.original.servings, p = state.profiles;
-  const lines = [state.active.title + " · " + state.original.label + " · " + state.servings + " porzioni", ""];
+$("fav").onclick = () => toggleFavorite(state.active, $("fav"));
+$("copy-list").onclick = () => {
+  const factor = state.servings / state.original.servings;
+  const lines = [state.active.title + (state.active.v.length > 1 ? " · " + state.original.label : "") + " · " + state.servings + " porzioni", ""];
   const groups = state.original.groups.map((g, gi) => [g.title, gi]).concat([["Ingredienti aggiunti", -1]]);
   for (const [title, gi] of groups) {
     const items = state.items.filter(i => i.g === gi && !i.removed);
     if (!items.length) continue;
     if (title) lines.push(title.toUpperCase());
-    items.forEach(i => lines.push("- " + (i.profile !== i.oldProfile && p[i.profile] ? p[i.profile].name : i.name) + ": " +
-      (i.amount === null ? i.quantity : fmt(i.amount * factor) + (i.max != null && i.amount === i.oldAmount ? "–" + fmt(i.max * factor) : "") + " " + i.unit)));
+    items.forEach(i => lines.push("- " + displayName(i) + ": " + displayQty(i, factor)));
     lines.push("");
   }
-  const s = lines.join("\n").trim();
-  try { await navigator.clipboard.writeText(s); $("copy-status").textContent = "Lista copiata negli appunti."; }
-  catch { $("copy-status").textContent = s; }
+  copy(lines.join("\n").trim(), "Lista degli ingredienti copiata");
 };
+
+// Titolo nella barra in alto quando il nome della ricetta esce dallo schermo.
+window.addEventListener("scroll", () => {
+  if ($("view-recipe").hidden) return;
+  document.body.classList.toggle("scrolled", $("detail-title").getBoundingClientRect().bottom < 60);
+}, { passive: true });
 
 start();
