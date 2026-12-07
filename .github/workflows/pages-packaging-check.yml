@@ -1,0 +1,19 @@
+name: Verifica packaging Pages
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/stage_pages.py _site
+      - run: |
+          test -s _site/index.html
+          test -s _site/pr-preview/index.html
+          test ! -e _site/.github
+          test ! -e _site/tools

@@ -1,40 +1,103 @@
 name: Pubblica ricettario
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
+  workflow_run:
+    workflows: ["Aggiornamento richiesto per le anteprime Pages"]
+    types: [completed]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: false
-
 jobs:
-  deploy:
+  build:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: read
+    outputs:
+      previews: ${{ steps.assemble.outputs.previews }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/configure-pages@v5
-      - name: Prepara sito statico
-        run: |
-          mkdir -p _site
-          cp index.html README.md FONTI_NUTRIZIONALI.md .nojekyll _site/
-          cp -R web ricette _site/
-          test -s _site/index.html
-          test -s _site/web/app.js
-          test -s _site/web/model.js
-          test -s _site/web/style.css
+      - name: Prepara sito e anteprime
+        id: assemble
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python tools/stage_pages.py _site --repository "$REPO"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Pubblica su GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+  comment:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Aggiorna link alle anteprime
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PREVIEWS: ${{ needs.build.outputs.previews }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          repo = os.environ["REPO"]
+          base = os.environ["PAGE_URL"].rstrip("/")
+          marker = "<!-- ricette-pr-preview -->"
+          previews = json.loads(os.environ["PREVIEWS"])
+          def gh(*args):
+              return subprocess.check_output(["gh", "api", *args])
+          def comments(number):
+              return [c for page in json.loads(gh("--paginate", "--slurp",
+                  f"repos/{repo}/issues/{number}/comments?per_page=100")) for c in page
+                  if c["user"]["login"] == "github-actions[bot]" and c["body"].startswith(marker)]
+          def update(number, body, create=True):
+              current = comments(number)
+              if current:
+                  if current[0]["body"] != body:
+                      gh("-X", "PATCH", f"repos/{repo}/issues/comments/{current[0]['id']}", "-f", f"body={body}")
+              elif create:
+                  gh("-X", "POST", f"repos/{repo}/issues/{number}/comments", "-f", f"body={body}")
+          for pr in previews:
+              n, sha = pr["number"], pr["sha"]
+              update(n, f"{marker}\n**Anteprima Ricette**: {base}/pr-preview/pr-{n}/\n\n"
+                     f"Commit pubblicato: {sha}\n\n[Tutte le anteprime]({base}/pr-preview/).")
+          branch = os.environ.get("HEAD_BRANCH")
+          if branch:
+              closed = json.loads(gh("--method", "GET", "--paginate", "--slurp",
+                  f"repos/{repo}/pulls", "-f", "state=closed", "-f",
+                  f"head={repo.split('/')[0]}:{branch}", "-f", "per_page=100"))
+              for page in closed:
+                  for pr in page:
+                      update(pr["number"], f"{marker}\nAnteprima rimossa alla chiusura della PR.", False)
+          PY
