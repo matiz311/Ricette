@@ -2,6 +2,10 @@
 
 Ricettario del progetto **[Cannizz] Ricette**. Ogni scheda riporta le dosi, il procedimento, i tempi e i valori nutrizionali della ricetta e di una porzione. Gli intervalli nell’indice riflettono le varianti oppure il prodotto usato per la stima.
 
+## Ricettario interattivo
+
+[Apri il ricettario su GitHub Pages](https://matiz311.github.io/Ricette/): ricerca, filtri, varianti, porzioni e simulazioni nutrizionali con sostituzione degli ingredienti. Il sito legge direttamente le schede Markdown indicizzate qui sotto e le fonti nutrizionali.
+
 ## Indice
 
 ### Pasta
