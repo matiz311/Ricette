@@ -1,6 +1,6 @@
 # Risotto cremoso alla zucca con guanciale croccante
 
-**Pranzo** · 1 porzione · 30–35 minuti · Casseruola e padella
+**Piatto** · 1 porzione · 30–35 minuti · Casseruola e padella
 
 Risotto alla zucca con guanciale croccante aggiunto solo all'impiattamento. Mantecatura con Philadelphia Protein e Parmigiano Reggiano, senza burro né olio aggiunti.
 
@@ -35,7 +35,7 @@ L'acqua serve per la cottura e non contribuisce al conteggio nutrizionale. Il gr
 | --- | ---: | ---: | ---: | ---: |
 | Ricetta intera / 1 porzione | 560 | 71,1 | 25,0 | 17,9 |
 
-I valori sono calcolati sui pesi indicati, prima della cottura, e includono per prudenza tutto il guanciale e il relativo grasso. La cottura può modificare il peso e la quota di grasso effettivamente consumata. Sale, pepe e acqua non sono conteggiati; 1 g di rosmarino è incluso. La ricetta rientra nel limite di 600 kcal previsto per il pranzo.
+I valori sono calcolati sui pesi indicati, prima della cottura, e includono per prudenza tutto il guanciale e il relativo grasso. La cottura può modificare il peso e la quota di grasso effettivamente consumata. Sale, pepe e acqua non sono conteggiati; 1 g di rosmarino è incluso.
 
 ## Fonti nutrizionali
 
@@ -59,7 +59,7 @@ I valori sono ottenuti sottraendo dalla ricetta originale 15 g di Parmigiano e, 
 
 ## Variante essenziale con riso, zucca e burro
 
-**Pranzo** · 1 porzione · 30 minuti · Casseruola (guanciale facoltativo in padella)
+**Piatto** · 1 porzione · 30 minuti · Casseruola (guanciale facoltativo in padella)
 
 Questa variante è pensata per quando non sono disponibili Parmigiano, formaggio spalmabile, cipolla o rosmarino. Non è un piatto ad alto contenuto proteico: conviene compensare le proteine in un altro pasto.
 
@@ -122,4 +122,4 @@ Questa è la variante effettivamente preparata con **Philadelphia Light** al pos
 | Ricetta intera (3 porzioni) | 1.896 | 211,9 | 60,7 | 85,3 |
 | Una porzione | 632 | 70,6 | 20,2 | 28,4 |
 
-Per il Philadelphia Light è utilizzata la [tabella ufficiale della vaschetta](https://www.philadelphia.eu/it/i-prodotti/philadelphia-light-vaschetta/index.html) (159 kcal, carboidrati 4,4 g, proteine 6,2 g, grassi 13 g per 100 g), in sostituzione dei valori Philadelphia Protein riportati in [FONTI_NUTRIZIONALI](../../FONTI_NUTRIZIONALI.md). I valori possono cambiare per confezioni o formulazioni diverse. Questa versione **supera il limite di 600 kcal del pranzo** di circa 32 kcal per porzione.
+Per il Philadelphia Light è utilizzata la [tabella ufficiale della vaschetta](https://www.philadelphia.eu/it/i-prodotti/philadelphia-light-vaschetta/index.html) (159 kcal, carboidrati 4,4 g, proteine 6,2 g, grassi 13 g per 100 g), in sostituzione dei valori Philadelphia Protein riportati in [FONTI_NUTRIZIONALI](../../FONTI_NUTRIZIONALI.md). I valori possono cambiare per confezioni o formulazioni diverse.

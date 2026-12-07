@@ -1,6 +1,6 @@
 # Chili proteico di manzo e fagioli rossi
 
-**Cena** · 1 porzione · 35 min · Padella ampia
+**Piatto** · 1 porzione · 35 min · Padella ampia
 
 ## Ingredienti
 

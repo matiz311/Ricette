@@ -1,6 +1,6 @@
 # Pizza proteica di ceci con tonno e cannellini
 
-**Pranzo** · 1 porzione · 1 h 30 min–2 h 30 min · Forno statico
+**Piatto** · 1 porzione · 1 h 30 min–2 h 30 min · Forno statico
 
 ## Ingredienti
 
@@ -40,6 +40,6 @@
 | --- | ---: | ---: | ---: | ---: |
 | Ricetta intera (1 porzione) | 580 | 36,0 | 74,2 | 12,9 |
 
-La base è senza albume e yogurt e contiene glutine di frumento. L’olio e la mozzarella sono dosati per mantenere il pranzo entro 600 kcal. Vedi anche la [pizza di ceci e albume con pollo e funghi](pizza-di-ceci-e-albume-con-pollo-e-funghi.md).
+La base è senza albume e yogurt e contiene glutine di frumento. L’olio e la mozzarella sono dosati per contenere l’energia per porzione. Vedi anche la [pizza di ceci e albume con pollo e funghi](pizza-di-ceci-e-albume-con-pollo-e-funghi.md).
 
 [Fonti e metodo di calcolo](../../FONTI_NUTRIZIONALI.md)

@@ -1,6 +1,6 @@
 # Pizza fatta in casa con Caputo Pizzeria
 
-**Pranzo o cena** · 4 porzioni · Impasto e condimento a scelta · Forno statico, eventuale finale ventilato
+**Piatto** · 4 porzioni · Impasto e condimento a scelta · Forno statico, eventuale finale ventilato
 
 Scegli un impasto e abbinalo a un condimento. Ogni impasto indica il condimento consigliato, ma puoi combinarli liberamente: i valori di ogni abbinamento sono nella [tabella finale](#valori-per-porzione-degli-abbinamenti). Tutte le dosi sono per 4 porzioni.
 
@@ -8,7 +8,7 @@ Scegli un impasto e abbinalo a un condimento. Ogni impasto indica il condimento 
 
 ### Impasto tradizionale al 65% di idratazione
 
-**Pranzo** · 2 pizze in teglia, 4 porzioni · Circa 23–32 h con i riposi · Forno statico, finale ventilato
+**Piatto** · 2 pizze in teglia, 4 porzioni · Circa 23–32 h con i riposi · Forno statico, finale ventilato
 
 **Condimento consigliato:** Margherita
 
@@ -41,9 +41,9 @@ L’impasto riprende la formula con Caputo Pizzeria del 17 maggio 2025. La seque
 
 ### Impasto proteico con skyr
 
-**Pranzo o cena** · 4 pizze individuali da 24–26 cm circa · 4–5 ore più cottura · Forno statico, eventuale finale ventilato
+**Piatto** · 4 pizze individuali da 24–26 cm circa · 4–5 ore più cottura · Forno statico, eventuale finale ventilato
 
-**Condimento consigliato:** Tonno e mozzarella leggera, dose cena o dose pranzo
+**Condimento consigliato:** Tonno e mozzarella leggera, 30 g di tonno per pizza o 70 g di tonno per pizza
 
 Adattamento del 7 dicembre 2026: combina l’impasto tradizionale Caputo Pizzeria con lo skyr della ricetta proteica discussa il 6 dicembre, senza farina di ceci, glutine vitale aggiunto né lievito istantaneo. Formula proposta, non ancora collaudata.
 
@@ -81,7 +81,7 @@ Valori calcolati con il lievito fresco; con quello secco le differenze sono tras
 
 ### Margherita
 
-**Pranzo** · Per 4 porzioni (2 teglie)
+**Piatto** · Per 4 porzioni (2 teglie)
 
 #### Ingredienti
 
@@ -104,9 +104,9 @@ Valori calcolati con il lievito fresco; con quello secco le differenze sono tras
 | Ricetta intera (4 porzioni) | 475 | 9,0 | 36,2 | 32,4 |
 | 1 porzione | 119 | 2,3 | 9,1 | 8,1 |
 
-### Tonno e mozzarella leggera, dose cena
+### Tonno e mozzarella leggera, 30 g di tonno per pizza
 
-**Cena** · Per 4 porzioni (4 pizze individuali)
+**Piatto** · Per 4 porzioni (4 pizze individuali)
 
 #### Ingredienti
 
@@ -129,9 +129,9 @@ Valori calcolati con il lievito fresco; con quello secco le differenze sono tras
 | Ricetta intera (4 porzioni) | 497 | 6,8 | 64,9 | 22,9 |
 | 1 porzione | 124 | 1,7 | 16,2 | 5,7 |
 
-### Tonno e mozzarella leggera, dose pranzo
+### Tonno e mozzarella leggera, 70 g di tonno per pizza
 
-**Pranzo** · Per 4 porzioni (4 pizze individuali)
+**Piatto** · Per 4 porzioni (4 pizze individuali)
 
 #### Ingredienti
 
@@ -143,7 +143,7 @@ Valori calcolati con il lievito fresco; con quello secco le differenze sono tras
 
 #### Preparazione
 
-1. Prepara come la dose cena, ma usa 70 g di tonno per pizza.
+1. Prepara come la versione da 30 g di tonno per pizza, ma usa 70 g di tonno per pizza.
 
 #### Valori nutrizionali stimati
 
@@ -159,12 +159,12 @@ Somma dell’impasto e del condimento, calcolata sulle ricette intere e divisa p
 | Abbinamento, 1 porzione | Energia (kcal) | Carboidrati (g) | Proteine (g) | Grassi (g) |
 | --- | ---: | ---: | ---: | ---: |
 | **Tradizionale + margherita** | 584 | 92,3 | 24,7 | 11,8 |
-| Tradizionale + tonno, dose cena | 589 | 91,7 | 31,9 | 9,5 |
-| Tradizionale + tonno, dose pranzo | 630 | 91,7 | 41,5 | 9,7 |
+| Tradizionale + tonno, 30 g di tonno per pizza | 589 | 91,7 | 31,9 | 9,5 |
+| Tradizionale + tonno, 70 g di tonno per pizza | 630 | 91,7 | 41,5 | 9,7 |
 | Skyr + margherita | 513 | 76,9 | 28,6 | 9,2 |
-| **Skyr + tonno, dose cena** | 519 | 76,3 | 35,8 | 6,9 |
-| **Skyr + tonno, dose pranzo** | 559 | 76,3 | 45,4 | 7,1 |
+| **Skyr + tonno, 30 g di tonno per pizza** | 519 | 76,3 | 35,8 | 6,9 |
+| **Skyr + tonno, 70 g di tonno per pizza** | 559 | 76,3 | 45,4 | 7,1 |
 
-Con l’impasto tradizionale i condimenti al tonno superano i limiti del pasto (525 kcal a cena, 600 a pranzo): per restare nei limiti usa l’impasto allo skyr. Nessun olio aggiunto o farina da spolvero conteggiati oltre all’olio delle teglie. Per gli altri ingredienti si utilizzano i [riferimenti del ricettario](../../FONTI_NUTRIZIONALI.md).
+L’impasto allo skyr riduce l’energia per porzione rispetto all’impasto tradizionale. Nessun olio aggiunto o farina da spolvero conteggiati oltre all’olio delle teglie. Per gli altri ingredienti si utilizzano i [riferimenti del ricettario](../../FONTI_NUTRIZIONALI.md).
 
 [Fonti e metodo di calcolo](../../FONTI_NUTRIZIONALI.md)

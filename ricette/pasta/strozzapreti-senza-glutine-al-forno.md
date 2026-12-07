@@ -1,6 +1,6 @@
 # Strozzapreti senza glutine al forno con pancetta e zucchine
 
-**Pranzo** · 5 porzioni · 45–50 min · Padella, pentola e forno statico
+**Piatto** · 5 porzioni · 45–50 min · Padella, pentola e forno statico
 
 ## Ingredienti
 

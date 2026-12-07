@@ -1,6 +1,6 @@
 # Borlotti veloci con aglio, rosmarino e paprika
 
-**Cena** · Le dosi sono per 1 contorno abbondante oppure 1 cena completa · 7–10 min per il contorno · 20 min per il piatto unico · Padella
+**Piatto** · Le dosi sono per 1 contorno abbondante oppure 1 piatto unico · 7–10 min per il contorno · 20 min per il piatto unico · Padella
 
 ## Ingredienti
 
