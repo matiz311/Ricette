@@ -7,3 +7,9 @@
 
 - Il sito GitHub Pages legge README.md e le schede Markdown: aggiorna sempre l’indice. Quando aggiungi varianti con tabelle separate o strutture non standard, aggiorna `web/model.js` e verifica il caricamento e i valori. Non duplicare le ricette in un catalogo manuale.
 - Nelle pizze tieni separati impasto e condimento secondo la sezione «Pizze e altre ricette componibili» del [modello](MODELLO_RICETTA.md) e indica il condimento consigliato. Il codice del sito è in `web/` (model.js legge le schede, app.js gestisce l’interfaccia, style.css lo stile): mantienilo leggibile e commentato.
+
+## Strumenti AI consigliati
+Sezione subordinata alle istruzioni sopra, che restano prevalenti. La regola sugli strumenti AI è proposta in InitRepo PR #5, in attesa di integrazione: finché non è mergiata non va dichiarata vigente, ma questa sezione ne anticipa i principi approvati dal proprietario il 20/12/2026.
+- Metodo: Ponytail leggero (modifiche minime, riuso del modello e delle schede esistenti) — https://github.com/DietrichGebert/ponytail
+- Anteprima locale del sito e verifica caricamento/valori prima di proporre modifiche a `web/`; niente framework o design system estranei allo stack statico Markdown.
+- Nessun upload di contenuti del progetto su servizi cloud di indicizzazione, compressione o handoff senza autorizzazione esplicita del proprietario; nessuno strumento deve introdurre costi o dipendenze non decise.
