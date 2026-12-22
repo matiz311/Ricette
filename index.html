@@ -2,10 +2,19 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Ricette · Ricettario interattivo</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#c2512b" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1512" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ricette">
+  <meta name="description" content="Ricettario personale con valori nutrizionali per porzione, pronti da inserire in un'app conta calorie.">
+  <title>Ricette · il ricettario di casa</title>
+  <link rel="manifest" href="web/manifest.json">
+  <link rel="icon" href="web/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="web/icon-180.png">
   <link rel="stylesheet" href="web/style.css">
   <script defer src="web/model.js"></script>
   <script defer src="web/app.js"></script>
@@ -13,143 +22,228 @@
 <body>
   <a class="skip" href="#main">Vai al contenuto</a>
 
-  <header class="topbar">
-    <div class="wrap bar">
-      <a class="brand" href="#/">Ricettario</a>
-      <nav aria-label="Principale">
-        <a href="#/">Tutte le ricette</a>
-        <a href="https://github.com/matiz311/Ricette/blob/main/FONTI_NUTRIZIONALI.md" target="_blank" rel="noopener">Fonti nutrizionali ↗</a>
-        <a href="https://matiz311.github.io/Ricette/pr-preview/">Anteprime PR</a>
-        <a href="https://github.com/matiz311/Ricette" target="_blank" rel="noopener">GitHub ↗</a>
-      </nav>
-    </div>
-  </header>
+  <main id="main">
 
-  <main id="main" class="wrap">
-
-    <!-- ============================ ELENCO ============================ -->
-    <section id="list-view" aria-labelledby="list-title">
-      <div class="hero">
-        <h1 id="list-title">Ricette, a modo tuo.</h1>
-        <p>Cerca un piatto, scegli la versione e adatta dosi e ingredienti: i valori nutrizionali si aggiornano subito.</p>
-      </div>
+    <!-- ============================ HOME / CATALOGO ============================ -->
+    <section id="view-home" class="view" aria-labelledby="home-title">
+      <header class="home-head">
+        <div>
+          <p id="greeting" class="greeting">Ciao!</p>
+          <h1 id="home-title">Cosa cuciniamo oggi?</h1>
+        </div>
+        <a id="day-pill" class="day-pill" href="#/menu" hidden></a>
+      </header>
 
       <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <label for="search" class="sr-only">Cerca</label>
-        <input id="search" type="search" placeholder="Cerca una ricetta o un ingrediente…  (premi / )" autocomplete="off">
+        <input id="search" type="search" placeholder="Cerca piatto o ingrediente" autocomplete="off" enterkeyhint="search">
       </div>
 
-      <div class="filters" aria-label="Filtri">
-        <div class="chips" id="category-chips" role="group" aria-label="Categoria"></div>
-        <div class="filter-row">
-          <label class="check"><input type="checkbox" id="protein"> Almeno 30 g di proteine</label>
-          <label class="inline">Ordina
+      <div class="chips scroller" id="category-chips" role="group" aria-label="Categoria"></div>
+      <div class="chips scroller small" id="filter-chips" role="group" aria-label="Filtri"></div>
+
+      <section id="suggested" class="shelf" aria-labelledby="suggested-title">
+        <div class="shelf-head"><h2 id="suggested-title">Consigliati</h2></div>
+        <div id="suggested-list" class="carousel"></div>
+      </section>
+
+      <section class="shelf" aria-labelledby="all-title">
+        <div class="shelf-head">
+          <h2 id="all-title">Tutte le ricette</h2>
+          <label class="sort">Ordina
             <select id="sort">
               <option value="title">per nome</option>
               <option value="protein">più proteine</option>
               <option value="energy">meno calorie</option>
             </select>
           </label>
-          <button type="button" id="clear" class="link">Azzera filtri</button>
         </div>
-      </div>
-
-      <p id="status" role="status">Caricamento ricette…</p>
-      <div id="recipes"></div>
+        <p id="status" class="muted" role="status">Caricamento ricette…</p>
+        <div id="recipes" class="grid"></div>
+      </section>
     </section>
 
-    <!-- ============================ SCHEDA ============================ -->
-    <article id="detail-view" hidden aria-labelledby="detail-title">
-      <nav class="crumbs" aria-label="Percorso">
-        <a href="#/">← Tutte le ricette</a>
-        <span aria-hidden="true">/</span>
-        <a id="crumb-cat" href="#/"></a>
-      </nav>
-
-      <header class="dhead">
-        <h1 id="detail-title" tabindex="-1"></h1>
-        <ul id="badges" class="badges"></ul>
-        <p id="intro" class="lead"></p>
-        <div class="actions">
-          <button type="button" id="copy">Copia lista della spesa</button>
-          <button type="button" id="print">Stampa</button>
-          <a id="edit" class="button" target="_blank" rel="noopener" title="Modifica la scheda Markdown su GitHub">Modifica la scheda ↗</a>
-        </div>
-        <p id="copy-status" class="muted" role="status"></p>
+    <!-- ============================ SCHEDA PRODOTTO ============================ -->
+    <article id="view-recipe" class="view" hidden aria-labelledby="detail-title">
+      <header class="appbar">
+        <a href="#/" class="icon-btn" id="back" aria-label="Torna alle ricette">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </a>
+        <span id="appbar-title" class="appbar-title"></span>
+        <button type="button" class="icon-btn" id="share" aria-label="Condividi la ricetta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7 8m5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+        </button>
+        <button type="button" class="icon-btn fav-btn" id="fav" aria-pressed="false" aria-label="Aggiungi ai preferiti">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.7C1.3 8.2 3.2 4.8 6.6 4.8c2 0 3.4 1.1 4.2 2.4h2.4c.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.3 3.4 3.8 6.5C19 15.6 12 20 12 20z"/></svg>
+        </button>
       </header>
 
-      <nav class="toc" aria-label="In questa pagina">
-        <a href="#sec-ingredienti">Ingredienti</a>
-        <a href="#sec-preparazione">Preparazione</a>
-        <a href="#sec-varianti">Versioni</a>
-        <a href="#sec-scheda">Scheda completa</a>
-      </nav>
+      <div id="hero" class="hero-tile"><span id="hero-emoji" class="emoji"></span></div>
 
-      <div class="layout">
-        <aside class="side" aria-label="Personalizza">
-          <div class="panel">
-            <h2 class="h-small">Personalizza</h2>
-            <div id="chooser"></div>
-            <div class="servings">
-              <span id="servings-label">Porzioni</span>
-              <div class="stepper" role="group" aria-labelledby="servings-label">
-                <button type="button" id="less" aria-label="Una porzione in meno">−</button>
-                <input id="servings" type="number" min="1" max="100" step="1" value="1" aria-labelledby="servings-label">
-                <button type="button" id="more" aria-label="Una porzione in più">+</button>
-              </div>
-            </div>
-            <div id="metrics" aria-live="polite"></div>
-            <div id="limits"></div>
-            <p id="notice"></p>
-            <p id="saved" class="muted"></p>
-            <button type="button" id="reset" class="link">Ripristina la ricetta originale</button>
+      <div class="sheet-body">
+        <p id="detail-cat" class="eyebrow"></p>
+        <h1 id="detail-title" tabindex="-1"></h1>
+        <ul id="badges" class="badges"></ul>
+        <p id="my-rating" class="my-rating"></p>
+        <div id="intro" class="lead"></div>
+
+        <section class="price-block" aria-label="Valori per porzione">
+          <div class="price-main">
+            <span id="price" class="price"></span>
+            <span class="muted">per porzione</span>
           </div>
-        </aside>
+          <div id="macro-pills" class="macro-pills"></div>
+          <div id="macro-bar" class="macro-bar" role="img"></div>
+          <p id="notice" class="notice"></p>
+        </section>
 
-        <div class="content">
-          <section id="sec-ingredienti" aria-labelledby="h-ingr">
-            <h2 id="h-ingr">Ingredienti</h2>
-            <p class="muted">Modifica le quantità, sostituisci un ingrediente con un altro riferimento nutrizionale o rimuovilo. Le modifiche restano salvate in questo browser.</p>
-            <div class="scroll"><table class="ingredients" id="ingredients"></table></div>
-            <button type="button" id="add">+ Aggiungi ingrediente</button>
-          </section>
-
-          <section id="sec-preparazione" aria-labelledby="h-prep">
-            <h2 id="h-prep">Preparazione</h2>
-            <p class="muted">Tocca un passaggio per segnarlo come fatto. Tempi e dosi nel testo sono quelli della scheda originale.</p>
-            <div id="steps"></div>
-          </section>
-
-          <section id="sec-varianti" aria-labelledby="h-var">
-            <h2 id="h-var">Versioni a confronto</h2>
-            <p class="muted">Valori per porzione. Tocca una versione per selezionarla.</p>
-            <div class="scroll">
-              <table class="compare">
-                <thead><tr><th>Versione</th><th>kcal</th><th>Proteine</th><th>Carboidrati</th><th>Grassi</th></tr></thead>
-                <tbody id="comparison"></tbody>
-              </table>
+        <section class="options" aria-label="Scegli la versione">
+          <div id="chooser"></div>
+          <div class="row-between">
+            <span id="servings-label" class="label">Porzioni da preparare</span>
+            <div class="stepper" role="group" aria-labelledby="servings-label">
+              <button type="button" id="less" aria-label="Una porzione in meno">−</button>
+              <input id="servings" type="number" min="1" max="100" step="1" value="1" inputmode="numeric" aria-labelledby="servings-label">
+              <button type="button" id="more" aria-label="Una porzione in più">+</button>
             </div>
-          </section>
+          </div>
+          <p id="saved" class="saved"></p>
+        </section>
 
-          <section id="sec-altre" aria-labelledby="h-rel">
-            <h2 id="h-rel">Altre ricette della stessa categoria</h2>
-            <div id="related" class="related"></div>
-          </section>
+        <nav class="tabs" id="tabs" role="tablist" aria-label="Sezioni della ricetta">
+          <button type="button" role="tab" data-tab="ingredienti" aria-selected="true">Ingredienti</button>
+          <button type="button" role="tab" data-tab="preparazione" aria-selected="false">Preparazione</button>
+          <button type="button" role="tab" data-tab="note" aria-selected="false">Note</button>
+          <button type="button" role="tab" data-tab="app" aria-selected="false">Per l’app</button>
+        </nav>
 
-          <section id="sec-scheda" aria-labelledby="h-full">
-            <h2 id="h-full">Scheda completa</h2>
-            <details>
-              <summary>Mostra il testo della scheda, con note e fonti</summary>
-              <div id="full" class="md"></div>
-            </details>
-          </section>
-        </div>
+        <section id="tab-ingredienti" class="tab-panel" role="tabpanel" aria-label="Ingredienti">
+          <div class="row-between panel-tools">
+            <button type="button" id="edit-toggle" class="ghost">✎ Personalizza</button>
+            <button type="button" id="copy-list" class="ghost">Copia lista</button>
+          </div>
+          <div id="ingredients"></div>
+          <div id="edit-tools" class="edit-tools" hidden>
+            <button type="button" id="add">+ Aggiungi ingrediente</button>
+            <button type="button" id="reset" class="ghost danger">Ripristina originale</button>
+            <p class="muted small">Le sostituzioni sono limitate alla stessa categoria alimentare: consistenza, cottura e allergeni vanno rivalutati. I valori sono ricalcolati con i riferimenti per 100 g.</p>
+          </div>
+        </section>
+
+        <section id="tab-preparazione" class="tab-panel" role="tabpanel" aria-label="Preparazione" hidden>
+          <p class="muted small">Tocca un passaggio quando l’hai fatto.</p>
+          <div id="steps"></div>
+        </section>
+
+        <section id="tab-note" class="tab-panel" role="tabpanel" aria-label="Note e commenti" hidden>
+          <h3>Il tuo voto</h3>
+          <div id="stars" class="stars" role="radiogroup" aria-label="Il tuo voto"></div>
+          <label for="my-note" class="label">La tua nota <span class="muted small">(resta su questo dispositivo)</span></label>
+          <textarea id="my-note" rows="3" placeholder="Es. la prossima volta più origano, cotta 2 minuti in più…"></textarea>
+
+          <h3>Commenti</h3>
+          <div id="comments" class="comments"></div>
+          <a id="comment-new" class="button secondary" target="_blank" rel="noopener">💬 Scrivi un commento</a>
+          <p class="muted small">I commenti sono pubblici su GitHub e visibili a chi apre la ricetta.</p>
+
+          <h3>Note della scheda</h3>
+          <div id="sheet-notes" class="md"></div>
+          <details class="full">
+            <summary>Scheda completa e fonti</summary>
+            <div id="full" class="md"></div>
+            <a id="edit" class="button ghost" target="_blank" rel="noopener">Modifica la scheda su GitHub ↗</a>
+          </details>
+        </section>
+
+        <section id="tab-app" class="tab-panel" role="tabpanel" aria-label="Valori per l’app conta calorie" hidden>
+          <div class="export-intro">
+            <strong>Valori esatti nella tua app conta calorie</strong>
+            <p>Nell’app crea un <b>alimento personalizzato</b> (o «aggiunta rapida») e copia questi valori per <b>1 porzione</b>. Così il diario riporta esattamente i valori della scheda, senza ricalcoli dal database dell’app.</p>
+          </div>
+          <div id="export" class="export-card"></div>
+          <div class="export-actions">
+            <button type="button" id="export-copy">Copia tutto</button>
+            <button type="button" id="export-share" class="secondary">Condividi</button>
+          </div>
+          <p class="muted small">Se importi la ricetta come elenco di ingredienti, l’app userà i suoi valori e il risultato potrebbe differire.</p>
+        </section>
+
+        <section id="related-box" class="shelf" aria-labelledby="related-title">
+          <div class="shelf-head"><h2 id="related-title">Ti potrebbe piacere</h2></div>
+          <div id="related" class="carousel"></div>
+        </section>
+      </div>
+
+      <div class="cta-bar">
+        <div class="cta-info"><b id="cta-kcal"></b><span class="muted small">per porzione</span></div>
+        <button type="button" id="cta-add" class="primary">Aggiungi al menu</button>
       </div>
     </article>
+
+    <!-- ============================ PREFERITI ============================ -->
+    <section id="view-preferiti" class="view" hidden aria-labelledby="fav-title">
+      <header class="page-head"><h1 id="fav-title">Preferiti</h1></header>
+      <div id="fav-list" class="grid"></div>
+    </section>
+
+    <!-- ============================ MENU (CARRELLO) ============================ -->
+    <section id="view-menu" class="view" hidden aria-labelledby="menu-title">
+      <header class="page-head">
+        <h1 id="menu-title">Il mio menu</h1>
+        <p class="muted">Aggiungi le ricette che mangi oggi: vedi i totali e copiali nella tua app.</p>
+      </header>
+      <div id="menu-summary" class="summary-card"></div>
+      <div id="menu-list"></div>
+      <div id="menu-actions" class="stack">
+        <button type="button" id="menu-export" class="primary block">Riepilogo per l’app conta calorie</button>
+        <a href="#/spesa" class="button secondary block">🧺 Lista della spesa</a>
+        <button type="button" id="menu-clear" class="ghost danger">Svuota il menu</button>
+      </div>
+    </section>
+
+    <!-- ============================ LISTA DELLA SPESA ============================ -->
+    <section id="view-spesa" class="view" hidden aria-labelledby="spesa-title">
+      <header class="page-head">
+        <h1 id="spesa-title">Lista della spesa</h1>
+        <p class="muted">Ingredienti delle ricette nel menu, per le porzioni da preparare.</p>
+      </header>
+      <div id="spesa-list"></div>
+      <div id="spesa-actions" class="stack">
+        <button type="button" id="spesa-copy" class="primary block">Copia la lista</button>
+        <button type="button" id="spesa-reset" class="ghost">Togli le spunte</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p><a href="https://matiz311.github.io/Ricette/pr-preview/">Anteprime PR</a></p>
+      Valori nutrizionali stimati dalle etichette e dalle tabelle indicate nelle schede, non analisi di laboratorio.
+      <a href="https://github.com/matiz311/Ricette/blob/main/FONTI_NUTRIZIONALI.md" target="_blank" rel="noopener">Fonti</a> ·
+      <a href="https://github.com/matiz311/Ricette" target="_blank" rel="noopener">GitHub</a>
+    </footer>
   </main>
 
-  <footer class="wrap">
-    Valori nutrizionali stimati, non analisi di laboratorio. Le sostituzioni sono simulazioni: consistenza, allergeni, cottura e resa vanno rivalutati. Nessun dato viene trasmesso: le personalizzazioni restano nel browser.
-  </footer>
+  <!-- Barra di navigazione in basso -->
+  <nav class="tabbar" id="tabbar" aria-label="Navigazione">
+    <a href="#/" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/></svg><span>Ricette</span></a>
+    <a href="#/preferiti" data-view="preferiti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.7C1.3 8.2 3.2 4.8 6.6 4.8c2 0 3.4 1.1 4.2 2.4h2.4c.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.3 3.4 3.8 6.5C19 15.6 12 20 12 20z"/></svg><span>Preferiti</span></a>
+    <a href="#/menu" data-view="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Menu</span><b id="menu-badge" class="badge-count" hidden></b></a>
+    <a href="#/spesa" data-view="spesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg><span>Spesa</span></a>
+  </nav>
+
+  <!-- Pannello dal basso (aggiunta al menu, riepiloghi) -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="row-between">
+        <h2 id="sheet-title"></h2>
+        <button type="button" class="icon-btn" data-close aria-label="Chiudi">✕</button>
+      </div>
+      <div id="sheet-content"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

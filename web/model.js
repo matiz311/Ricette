@@ -77,6 +77,62 @@ function catalog(md) {
   return fromSources.filter(x => !appended.test(x.name)).concat(extra, fromSources.filter(x => appended.test(x.name)));
 }
 
+// Famiglia nutrizionale/culinaria, non macro predominante.
+const FOOD_CLASSES = [
+  ["Proteine", "Carne", /\b(pollo|tacchino|manzo|scottona|vitello|maiale|suino|luganega|salsiccia|pancetta|guanciale|hamburger|bovino|prosciutto)\b/],
+  ["Proteine", "Pesce e frutti di mare", /\b(tonno|salmone|scoglio|misto mare|merluzzo|gamberi|pesce|sardine|sgombro)\b/],
+  ["Proteine", "Uova", /\b(uov[ao]|albume|tuorlo)\b/],
+  ["Proteine", "Latticini freschi cremosi", /\b(skyr|yogurt|philadelphia|fiocchi di latte|ricotta|formaggio spalmabile)\b/],
+  ["Proteine", "Formaggi", /\b(mozzarella|parmigiano|scamorza|gorgonzola|grana|pecorino|formaggio)\b/],
+  ["Proteine", "Legumi", /\b(borlotti|cannellini|fagioli|lenticchie|ceci|piselli)\b/],
+  ["Proteine", "Proteine vegetali concentrate", /\b(tofu|tempeh|seitan|glutine vitale)\b/],
+  ["Carboidrati", "Farine e amidi", /\b(farina|amido|fecola)\b/],
+  ["Carboidrati", "Pasta e cereali", /\b(pasta|farfalle|spaghetti|strozzapreti|riso|couscous|orzo|farro)\b/],
+  ["Carboidrati", "Pane e prodotti da forno", /\b(pane|panino|panini|pangrattato|piadina|cracker)\b/],
+  ["Carboidrati", "Tuberi", /\b(patat[ae]|batat[ae])\b/],
+  ["Grassi", "Oli e grassi da cottura", /\b(olio|burro|margarina)\b/],
+  ["Grassi", "Frutta secca e semi", /\b(noci|mandorle|nocciole|pistacchi|semi)\b/],
+  ["Grassi", "Olive", /\b(olive)\b/],
+  ["Verdure e fibre", "Funghi", /\b(funghi|champignon)\b/],
+  ["Verdure e fibre", "Verdure e ortaggi", /\b(aglio|broccoli|carot[ae]|cipoll[ae]|scalogno|peperon[ei]|pomodor[oi]|pomodorini|passata|spinaci|spinacino|rucola|zucca|zucchin[ae]|minestrone|sedano|insalata)\b/],
+  ["Condimenti e altri", "Erbe e spezie", /\b(basilico|cumino|origano|paprika|pepe|peperoncino|prezzemolo|rosmarino|erbe|spezie|timo|alloro|salvia|noce moscata)\b/],
+  ["Condimenti e altri", "Salse e insaporitori", /\b(besciamella|senape|capperi|dashi|brodo|limone|aceto|salsa)\b/],
+  ["Condimenti e altri", "Lieviti", /\b(lievito)\b/],
+  ["Condimenti e altri", "Liquidi di cottura", /\b(acqua|vino)\b/],
+  ["Condimenti e altri", "Sale", /\bsale\b/],
+];
+const FOOD_MACROS = ["Proteine", "Carboidrati", "Grassi", "Verdure e fibre", "Condimenti e altri", "Non classificati"];
+function foodClass(name) {
+  const x = norm(name);
+  const special = [
+    [/^farina\b|^amido\b|^fecola\b/, "Farine e amidi"],
+    [/^olio\b|^burro\b/, "Oli e grassi da cottura"],
+    [/^lievito\b/, "Lieviti"],
+    [/^misto (mare|allo scoglio|scoglio)/, "Pesce e frutti di mare"],
+    [/^acqua\b|^vino\b/, "Liquidi di cottura"],
+    [/^brodo\b|^dashi\b|^salsa\b/, "Salse e insaporitori"],
+    [/^sale\b/, "Sale"],
+  ].find(([re]) => re.test(x));
+  const row = special ? FOOD_CLASSES.find(r => r[1] === special[1]) : FOOD_CLASSES.find(([, , re]) => re.test(x));
+  return row ? { macro: row[0], category: row[1] } : { macro: "Non classificati", category: "Altri ingredienti" };
+}
+function compatibleProfile(name, unit, profile) {
+  if (!profile || (profile.unit !== unit && profile.unit !== "both")) return false;
+  const a = foodClass(name), b = foodClass(profile.name);
+  return a.macro !== "Non classificati" && a.macro === b.macro && a.category === b.category;
+}
+function groupFoods(items, nameOf = x => x.name) {
+  const by = new Map();
+  for (const item of items) {
+    const {macro, category} = foodClass(nameOf(item));
+    if (!by.has(macro)) by.set(macro, new Map());
+    const categories = by.get(macro);
+    if (!categories.has(category)) categories.set(category, []);
+    categories.get(category).push(item);
+  }
+  return FOOD_MACROS.filter(m => by.has(m)).map(macro => ({macro, categories: [...by.get(macro)].map(([category, items]) => ({category, items})).sort((a,b) => a.category.localeCompare(b.category, "it"))}));
+}
+
 // Nome dell'ingrediente nella scheda → riferimento nel catalogo.
 const INGREDIENT_RULES = [
   [/^acqua/, "Acqua"], [/^sale/, "Sale"], [/^olio/, "Olio extravergine"],
@@ -93,18 +149,19 @@ const INGREDIENT_RULES = [
   [/^spinacino/, "Spinaci"], [/^mozzarella vaccina/, "Mozzarella vaccina"], [/^mozzarella leggera/, "Mozzarella leggera"],
   [/^lievito di birra fresco/, "Lievito di birra fresco"], [/^lievito di birra secco/, "Lievito di birra secco"], [/^lievito istantaneo/, "Lievito istantaneo per salati"], [/^glutine vitale/, "Glutine vitale"],
   [/^skyr/, "Skyr"], [/^tonno(?! surgelato)/, "Tonno"], [/^riso/, "Riso brillato"], [/^zucca/, "Zucca gialla"],
-  [/^patate/, "Patate crude"], [/^amido di mais/, "Amido di mais"], [/^gorgonzola/, "Gorgonzola"], [/^noci/, "Noci secche"], [/^vino bianco/, "Vino bianco"], [/^minestrone/, "Minestrone surgelato"], [/^scalogno/, "Cipolla cruda"], [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
+  [/^cipolla/, "Cipolla cruda"], [/^philadelphia light/, "Philadelphia Light"], [/^prezzemolo/, "Prezzemolo"], [/^paprika/, "Paprika"], [/^scamorza bianca/, "Scamorza bianca"], [/^pomodorini/, "Pomodori freschi"], [/^patate/, "Patate crude"], [/^amido di mais/, "Amido di mais"], [/^gorgonzola/, "Gorgonzola"], [/^noci/, "Noci secche"], [/^vino bianco/, "Vino bianco"], [/^minestrone/, "Minestrone surgelato"], [/^scalogno/, "Cipolla cruda"], [/^guanciale/, "Guanciale"], [/^burro/, "Burro"], [/^basilico/, "Basilico"],
 ];
 
 /** Indice del riferimento nutrizionale per un ingrediente, -1 se assente. */
 function matchIngredient(name, c) {
   const x = norm(name);
   // Non confondere il pesce crudo/surgelato con il tonno in scatola.
-  if (/^tonno surgelato/.test(x)) return -1;
+  if (/^tonno surgelato|^hamburger|^burger|^luganega|^salmone|^pane integrale|^scamorza affumicata/.test(x)) return -1;
+  if (/^(paprika|aglio|limone)[,;].*\b(sale|rosmarino|paprika|aglio)\b/.test(x)) return -1;
   const key = INGREDIENT_RULES.find(([r]) => r.test(x))?.[1];
   const byKey = c.findIndex(i => norm(i.name).startsWith(norm(key || name)));
   if (byKey >= 0) return byKey;
-  return c.findIndex(i => x.startsWith(norm(i.name.split(",")[0].split(" ")[0])));
+  return c.findIndex(i => compatibleProfile(name, i.unit === "both" ? "g" : i.unit, i) && x.startsWith(norm(i.name.split(",")[0])));
 }
 
 /** Riga di ingrediente: "300 g", "10–30 g", "5 g (oppure …)". */
@@ -149,6 +206,21 @@ function procedures(md) {
   return md.split(/^#{2,4} (?:Preparazione|Procedimento)\s*$/m).slice(1).map(s => s.split(/^#{1,4} /m)[0].trim());
 }
 
+/** Paragrafi di testo (note, commenti della scheda), esclusi titoli, tabelle, elenchi e righe di servizio. */
+function paragraphs(md) {
+  const out = [];
+  let cur = [];
+  const flush = () => { if (cur.length) out.push(cur.join(" ")); cur = []; };
+  for (const line of md.split(/\r?\n/)) {
+    const t = line.trim();
+    const skip = !t || /^(#|\||\d+\. |[-*] )/.test(t) || /^\*\*[^*]+\*\* ·/.test(t) ||
+      /^\*\*Condimento consigliato:\*\*/.test(t) || /^\[Fonti e metodo di calcolo\]/.test(t);
+    if (skip) flush(); else cur.push(t);
+  }
+  flush();
+  return out;
+}
+
 /** Prima riga in grassetto con i dati di servizio: "**Pranzo** · 4 porzioni · …". */
 function metaLine(md) {
   return md.match(/^\*\*[^*]+\*\* ·.*$/m)?.[0].replace(/\*\*/g, "") || "";
@@ -178,6 +250,7 @@ function component(sec, c) {
     portion: rows.find(r => /^1 porzione/i.test(r[0]))?.slice(1, 5).map(num),
     tables: t.filter(x => /^Ingrediente$/i.test(x.head[0])),
     procedure: procedures(sec.body)[0] || "",
+    notes: paragraphs(sec.body),
     suggests: sec.body.match(/^\*\*Condimento consigliato:\*\*\s*(.+)$/m)?.[1].trim() || "",
   };
 }
@@ -196,6 +269,7 @@ function parseComposable(path, md, c, base) {
   // Valori già arrotondati nella scheda, se presenti: tabella degli abbinamenti
   // (righe nell'ordine impasto × condimento) e riga "1 porzione" del solo impasto.
   const combos = tables(block("Valori per porzione degli abbinamenti")).flatMap(x => x.rows);
+  const general = h2.filter(x => !["Impasti", "Condimenti"].includes(x.title)).flatMap(x => paragraphs(x.body));
   const fromSheet = (computed, row) => {
     const n = row?.slice(1, 5).map(num);
     if (!n || n.some(x => !Number.isFinite(x))) return computed;
@@ -223,6 +297,7 @@ function parseComposable(path, md, c, base) {
         recommended: rec.includes(t) || (!rec.length && t === 0),
         notes: top ? "" : "Solo impasto: aggiungi un condimento per completare la pizza.",
         groups,
+        sheetNotes: [...imp.notes, ...(top ? top.notes : []), ...general],
         steps: [{ title: imp.title, md: imp.procedure }].concat(top ? [{ title: "Condimento: " + top.title, md: top.procedure }] : []),
       });
     });
@@ -247,6 +322,8 @@ function parse(path, md, c) {
   const count = +(meta.match(/(\d+) porzion/)?.[1] || 1);
   const meal = meta.split(" · ")[0];
   const prep = procedures(md);
+  const introParas = paragraphs(md.split(/^## /m)[0]);
+  const sheetNotes = paragraphs(md).filter(p => !introParas.includes(p));
   const v = [];
 
   const group = i => groupFrom(it[i], c);
@@ -259,7 +336,7 @@ function parse(path, md, c) {
 
   function add(label, groups, row, servings = count, procedure = prep[0], m = meal, notes = "") {
     if (!row || row.slice(1, 5).some(x => !Number.isFinite(num(x)))) throw Error("Valori assenti: " + path + " " + label);
-    v.push({ key: String(v.length), label, groups, n: row.slice(1, 5).map(num), servings, steps: steps(procedure), m, notes, recommended: true });
+    v.push({ key: String(v.length), label, groups, sheetNotes, n: row.slice(1, 5).map(num), servings, steps: steps(procedure), m, notes, recommended: true });
   }
 
   if (path.includes("farfalle-cremose")) {
