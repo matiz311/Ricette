@@ -73,14 +73,14 @@ function catalog(md) {
     { name: "Burro", n: [758, 1.1, .8, 83.4], unit: "g", source: "https://www.alimentinutrizione.it/tabelle-nutrizionali/190010 (verificare etichetta; stima)" },
   ];
   // I nuovi riferimenti vengono accodati dopo quelli storici per mantenere gli indici delle personalizzazioni salvate.
-  const appended = /^(Patate crude|Amido di mais|Gorgonzola|Noci secche|Vino bianco|Minestrone surgelato|Fiocchi di latte light|Lievito istantaneo per salati)/;
+  const appended = /^(Patate crude|Amido di mais|Gorgonzola|Noci secche|Vino bianco|Minestrone surgelato|Fiocchi di latte light|Lievito istantaneo per salati|Farina 0 Caputo Nuvola)/;
   return fromSources.filter(x => !appended.test(x.name)).concat(extra, fromSources.filter(x => appended.test(x.name)));
 }
 
 // Nome dell'ingrediente nella scheda → riferimento nel catalogo.
 const INGREDIENT_RULES = [
   [/^acqua/, "Acqua"], [/^sale/, "Sale"], [/^olio/, "Olio extravergine"],
-  [/^farina 00 caputo/, "Farina 00 Caputo"], [/^farina di frumento/, "Farina di frumento"], [/^farina di ceci/, "Farina di ceci"],
+  [/^farina 0 caputo nuvola/, "Farina 0 Caputo Nuvola"], [/^farina 00 caputo/, "Farina 00 Caputo"], [/^farina di frumento/, "Farina di frumento"], [/^farina di ceci/, "Farina di ceci"],
   [/^farfalle|^spaghetti/, "Pasta di semola"], [/^strozzapreti/, "Strozzapreti"],
   [/^borlotti/, "Borlotti"], [/^cannellini/, "Cannellini"], [/^fagioli rossi/, "Fagioli rossi"],
   [/^parmigiano/, "Parmigiano"], [/^pancetta/, "Pancetta"], [/^passata/, "Passata"],

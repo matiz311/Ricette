@@ -54,6 +54,7 @@ Nelle pizze l’impasto e il condimento sono separati: ogni impasto indica il co
 | [Pizza, Philadelphia senza glutine vitale aggiunto + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | 451–492 | 32,3–41,9 g |
 | [Pizza, Ceci e glutine vitale + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | 482–522 | 56,9–66,5 g |
 | [Pizza, Caputo, ceci e albume + tonno consigliato](ricette/pizze-e-piadine/pizza-casalinga-caputo-pizzeria.md) | 4 | 463–503 | 38,7–48,3 g |
+| [Pizzette ad alta idratazione con Caputo Pizzeria e Nuvola, margherita consigliata](ricette/pizze-e-piadine/pizzette-caputo-pizzeria-nuvola.md) | 12 | 202 | 8,8–8,9 g |
 | [Pizza proteica di ceci con tonno e cannellini](ricette/pizze-e-piadine/pizza-di-ceci-tonno-e-cannellini.md) | 1 | 580 | 74 g |
 | [Pizza proteica di ceci e albume con pollo e funghi](ricette/pizze-e-piadine/pizza-di-ceci-e-albume-con-pollo-e-funghi.md) | 1 | 503 | 51 g |
 | [Piadina di uova con tacchino e spinacino](ricette/pizze-e-piadine/piadina-di-uova-con-tacchino.md) | 1 | 382 | 55 g |

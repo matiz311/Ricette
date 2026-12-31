@@ -69,5 +69,6 @@ Le etichette di prodotti diversi possono variare. Se usi un’altra marca, aggio
 | Minestrone surgelato, Conad 15 verdure | 52 | 8 | 2.5 | 0.6 | [Conad](https://spesaonline.conad.it/p/conad-minestrone-di-verdure-con-15-verdure-surgelato-1-kg--162027) |
 | Fiocchi di latte light, Exquisa HighPro | 70 | 4.4 | 12.5 | 0.3 | [Exquisa](https://www.exquisa.it/fiocchi/fiocchi-di-latte-light-highpro/) |
 | Lievito istantaneo per salati, Pizza Veloce (riferimento comparabile) | 245 | 14 | 6,9 | 0,9 | [Paneangeli](https://paneangeli.it/prodotti/lieviti-e-ingredienti-base/lieviti-salati/lievito-istantaneo-pizza-veloce) |
+| Farina 0 Caputo Nuvola | 352 | 72 | 12,5 | 1 | [Caputo, etichetta riportata da Mulinio](https://www.mulinio.it/prodotti/caputo/farina/tipo-0/8014601012456__farina-nuvola-.html) |
 
 Le due righe del misto mare servono come riferimenti per il preparato acquistato da Esselunga nella pasta allo scoglio.
