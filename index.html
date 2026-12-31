@@ -14,13 +14,25 @@
   <script defer src="web/app.js"></script>
 </head>
 <body>
+  <!-- Icone delle categorie: id = "i-" + cartella in ricette/ -->
+  <svg hidden aria-hidden="true">
+    <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 6l3 1.5L3 9v6l3 1.5L3 18c4 1 6-2 9-4 3 2 5 5 9 4l-3-1.5 3-1.5V9l-3-1.5L21 6c-4-1-6 2-9 4C9 8 7 5 3 6zM12 10v4"/></symbol>
+    <symbol id="i-risotti" viewBox="0 0 24 24"><path d="M3 12h18a9 8 0 0 1-6 7.5H9A9 8 0 0 1 3 12zM6 12c0-3 2.5-5 6-5s6 2 6 5M10 10l1-1M14 10.5l.8-1"/></symbol>
+    <symbol id="i-piatti-unici" viewBox="0 0 24 24"><circle cx="9.5" cy="12" r="6.5"/><circle cx="9.5" cy="12" r="3.5"/><path d="M16 12h6"/></symbol>
+    <symbol id="i-al-forno" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M7 6.5h.01M10 6.5h.01M7 12.5h10V17H7z"/></symbol>
+    <symbol id="i-zuppe" viewBox="0 0 24 24"><path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.5 13H5M19 13h2.5M9 8c-1-1.5 1-2.5 0-4M14 8c-1-1.5 1-2.5 0-4"/></symbol>
+    <symbol id="i-pizze-e-piadine" viewBox="0 0 24 24"><path d="M3 7c6-4 12-4 18 0l-9 14zM5 10c5-3 9-3 14 0"/><circle cx="10" cy="12.5" r="1"/><circle cx="13.5" cy="14.5" r="1"/></symbol>
+    <symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+  </svg>
+
   <a class="skip" href="#main">Vai al contenuto</a>
 
   <header class="topbar">
     <div class="wrap bar">
       <a class="brand" href="#/">Ricettizzo</a>
       <nav aria-label="Principale">
-        <a href="https://github.com/matiz311/Ricette/blob/main/FONTI_NUTRIZIONALI.md" target="_blank" rel="noopener">Fonti nutrizionali ↗</a>
+        <button type="button" id="go-search"><svg class="icon" aria-hidden="true"><use href="#i-cerca"/></svg> Cerca</button>
+        <a href="https://github.com/matiz311/Ricette/blob/main/FONTI_NUTRIZIONALI.md" target="_blank" rel="noopener">Fonti<span class="wide"> nutrizionali</span> ↗</a>
       </nav>
     </div>
   </header>
@@ -30,6 +42,11 @@
     <!-- ============================ ELENCO ============================ -->
     <section id="list-view" aria-labelledby="list-title">
       <div class="hero band">
+        <div class="hero-art" aria-hidden="true">
+          <svg class="icon"><use href="#i-pasta"/></svg>
+          <svg class="icon"><use href="#i-pizze-e-piadine"/></svg>
+          <svg class="icon"><use href="#i-zuppe"/></svg>
+        </div>
         <h1 id="list-title">Ricette, a modo tuo.</h1>
         <p>Cerca un piatto, scegli la versione e adatta dosi e ingredienti: i valori nutrizionali si aggiornano subito.</p>
         <div class="search">
@@ -39,8 +56,8 @@
         </div>
       </div>
 
-      <div class="filters" aria-label="Filtri">
-        <div class="chips" id="category-chips" role="group" aria-label="Categoria"></div>
+      <div class="chips stickybar" id="category-chips" role="group" aria-label="Categoria"></div>
+      <div class="filters" role="group" aria-label="Filtri">
         <div class="filter-row">
           <label class="check"><input type="checkbox" id="protein"> Almeno 30 g di proteine</label>
           <label class="inline">Ordina
@@ -50,7 +67,7 @@
               <option value="energy">meno calorie</option>
             </select>
           </label>
-          <button type="button" id="clear" class="link">Azzera filtri</button>
+          <button type="button" id="clear" class="link" hidden>Azzera filtri</button>
         </div>
       </div>
 
@@ -58,7 +75,9 @@
         <p id="status" role="status">Caricamento ricette…</p>
         <p class="legend">Calorie da <span class="key protein">proteine</span> <span class="key carbs">carboidrati</span> <span class="key fat">grassi</span></p>
       </div>
-      <div id="recipes"></div>
+      <div id="recipes">
+        <div class="grid skeletons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
     </section>
 
     <!-- ============================ SCHEDA ============================ -->
@@ -84,7 +103,7 @@
         <p id="copy-status" class="muted" role="status"></p>
       </div>
 
-      <nav class="toc" aria-label="In questa pagina">
+      <nav class="toc stickybar" aria-label="In questa pagina">
         <a href="#sec-ingredienti">Ingredienti</a>
         <a href="#sec-preparazione">Preparazione</a>
         <a href="#sec-varianti">Versioni</a>

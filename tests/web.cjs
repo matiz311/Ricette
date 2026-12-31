@@ -45,7 +45,22 @@ const assert = require('node:assert/strict');
     assert.match(await page.locator('#metrics .main b').innerText(),/202/);
     await page.locator('#top').selectOption('-1');
     assert.match(await page.locator('#metrics .main b').innerText(),/155/);
+    // Navigazione: categoria nell'indirizzo, indice attivo, ricerca da ogni pagina, "indietro".
+    for (const viewport of [{width:390,height:844},{width:1280,height:900}]) {
+      await page.setViewportSize(viewport);
+      await page.goto(base+'#/?cat=pizze-e-piadine');
+      await page.waitForFunction(() => document.querySelectorAll('#recipes .card').length === 6 && document.getElementById('detail-view').hidden);
+      await page.locator('#recipes .card').first().click();
+      await page.locator('.toc a',{hasText:'Preparazione'}).click();
+      await page.waitForSelector('.toc a[href="#sec-preparazione"][aria-current]');
+      await page.goBack();
+      await page.waitForSelector('.chip[data-cat="pizze-e-piadine"][aria-pressed="true"]');
+      await page.locator('#recipes .card').first().click();
+      await page.waitForSelector('#list-view',{state:'hidden'});
+      await page.locator('#go-search').click();
+      await page.waitForFunction(() => document.activeElement.id === 'search' && document.querySelectorAll('#recipes .card').length === 22);
+    }
     assert.deepEqual(errors,[]);
-    console.log('Ricette, filtri, varianti, persistenza e viewport: OK');
+    console.log('Ricette, filtri, varianti, persistenza, navigazione e viewport: OK');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode=1; });

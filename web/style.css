@@ -34,6 +34,8 @@
   --protein: #33568c;
   --carbs: #b98200;
   --fat: #cf4a30;
+  --bar: 56px;             /* altezza della barra superiore */
+  --ease: cubic-bezier(.2, .8, .2, 1);
   --radius: 14px;
   --radius-s: 8px;
 }
@@ -74,7 +76,8 @@ h3 { font-size: 1.1rem; margin: 1.4em 0 .4em; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 10; background: var(--surface); padding: 8px 12px; }
-section[id], .side { scroll-margin-top: 72px; }
+section[id], .side { scroll-margin-top: calc(var(--bar) + 60px); }
+#search { scroll-margin-top: calc(var(--bar) + 24px); }
 
 /* Controlli */
 input, select, button, .button {
@@ -85,10 +88,11 @@ input, select { min-height: 44px; }
 input[type="checkbox"] { min-height: 0; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 button, .button {
   cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; min-height: 44px;
-  transition: background-color .15s, border-color .15s;
+  transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--ease);
 }
 button:hover, .button:hover { border-color: var(--accent); background: var(--soft); }
-button:active, .button:active { background: var(--line); }
+button:active, .button:active { background: var(--line); transform: scale(.96); }
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button.link { border: 0; background: none; padding: 4px 0; color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
 button.small { padding: 5px 10px; font-size: .85rem; min-height: 40px; }
@@ -101,10 +105,19 @@ input:disabled, select:disabled { opacity: .5; }
 .topbar :focus-visible, .band :focus-visible { outline-color: var(--band-ink); }
 
 .topbar { position: sticky; top: 0; z-index: 5; }
-.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: var(--bar); }
 .brand { font-family: var(--display); font-weight: 700; font-size: 1.4rem; text-decoration: none; }
+.topbar nav { display: flex; align-items: center; gap: 18px; }
+#go-search { display: flex; align-items: center; gap: 8px; background: rgb(255 255 255 / .14); border-color: transparent; border-radius: 999px; min-height: 40px; padding: 6px 16px; font-size: .92rem; }
+#go-search:hover { background: rgb(255 255 255 / .26); }
 .topbar nav a { font-size: .92rem; text-decoration: none; display: inline-block; padding: 10px 0; }
 .topbar nav a:hover { text-decoration: underline; }
+
+/* Barre che restano in vista: categorie nell'elenco, indice nella scheda */
+.stickybar {
+  position: sticky; top: var(--bar); z-index: 4; background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax);
+}
 
 /* Barra dei macronutrienti: stessi colori in elenco, legenda e scheda */
 .macro-bar { display: flex; gap: 2px; height: 8px; border-radius: 99px; overflow: hidden; }
@@ -117,7 +130,10 @@ input:disabled, select:disabled { opacity: .5; }
 }
 
 /* ---------------------------- Elenco ---------------------------- */
-.hero { padding: 40px 0 36px; }
+.hero { padding: 40px 0 36px; position: relative; }
+.hero-art { position: absolute; right: 0; top: 14px; display: flex; gap: 28px; pointer-events: none; }
+.hero-art .icon { width: 112px; height: 112px; stroke-width: 1; opacity: .5; }
+.hero-art .icon:nth-child(2) { margin-top: 34px; }
 .hero p { max-width: 58ch; margin: 12px 0 0; text-wrap: pretty; }
 .search { margin-top: 24px; position: relative; }
 .search input { width: 100%; font-size: 1.1rem; padding: 14px 18px; border-color: transparent; border-radius: var(--radius); }
@@ -129,9 +145,9 @@ input:disabled, select:disabled { opacity: .5; }
 .search input:not(:placeholder-shown) + kbd { display: none; }
 @media (hover: none) { .search kbd { display: none; } }
 
-.filters { display: grid; gap: 12px; margin-top: 20px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border-radius: 999px; padding: 7px 15px; font-size: .92rem; border-color: var(--line); white-space: nowrap; flex: none; }
+.filters { display: grid; gap: 12px; margin-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 0 10px; min-height: 68px; }
+.chip { border-radius: 999px; padding: 7px 15px; font-size: .92rem; border-color: var(--line); white-space: nowrap; flex: none; display: flex; align-items: center; gap: 7px; }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
 .check, .inline { display: flex; align-items: center; gap: 8px; font-size: .92rem; min-height: 44px; }
@@ -142,14 +158,16 @@ input:disabled, select:disabled { opacity: .5; }
 /* Categoria a sinistra, ricette a destra */
 .group { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; border-top: 1px solid var(--line); padding: 24px 0; margin-top: 16px; }
 .group + .group { margin-top: 0; }
-.group-title { margin: 0; align-self: start; position: sticky; top: 80px; }
+.group-title { margin: 0; align-self: start; position: sticky; top: calc(var(--bar) + 84px); }
+.group-title .icon { color: var(--accent); vertical-align: -.22em; margin-right: 8px; }
 .group-title .count { font-family: system-ui, sans-serif; color: var(--muted); font-weight: 500; font-size: 1rem; }
 .grid, .related { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .card {
   display: flex; flex-direction: column; gap: 8px; padding: 18px; color: inherit; text-decoration: none;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .15s;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .2s, transform .3s var(--ease), box-shadow .3s;
 }
-.card:hover { border-color: var(--accent); }
+.card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 10px 24px rgb(20 40 80 / .14); }
+.card:active { transform: scale(.98); }
 .card:hover .card-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .card-title { font-size: 1.1rem; line-height: 1.3; text-wrap: balance; }
 .card-nums { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: auto; padding-top: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -171,12 +189,14 @@ input:disabled, select:disabled { opacity: .5; }
 #copy-status:empty { display: none; }
 
 .toc { display: flex; gap: 4px 22px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin: 14px 0 0; font-weight: 600; font-size: .95rem; }
-.toc a { text-decoration: none; padding: 10px 0; white-space: nowrap; border-bottom: 3px solid transparent; }
-.toc a:hover { border-color: var(--accent); }
+.toc a { text-decoration: none; padding: 12px 0; white-space: nowrap; position: relative; color: var(--muted); transition: color .2s; }
+.toc a::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); transform: scaleX(0); transition: transform .3s var(--ease); }
+.toc a:hover, .toc a[aria-current] { color: var(--accent); }
+.toc a[aria-current]::after { transform: none; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 36px; align-items: start; }
 .content { grid-row: 1; grid-column: 1; min-width: 0; }
-.side { grid-row: 1; grid-column: 2; position: sticky; top: 72px; margin-top: 28px; }
+.side { grid-row: 1; grid-column: 2; position: sticky; top: calc(var(--bar) + 62px); margin-top: 28px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; }
 .h-small { font-size: 1.3rem; margin: 0; }
 #chooser { display: grid; gap: 10px; }
@@ -241,9 +261,10 @@ ol.checklist li::before {
   content: counter(step); position: absolute; left: 8px; top: 11px; width: 34px; height: 34px; border-radius: 50%;
   display: grid; place-items: center; background: var(--soft); color: var(--accent);
   font-family: var(--display); font-weight: 700; font-size: 1.1rem;
+  transition: background-color .2s, color .2s;
 }
 ol.checklist li.done { color: var(--muted); }
-ol.checklist li.done::before { content: "✓"; background: var(--accent); color: var(--accent-ink); }
+ol.checklist li.done::before { content: "✓"; background: var(--accent); color: var(--accent-ink); animation: pop .35s var(--ease); }
 
 details summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 .md { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 18px 12px; }
@@ -255,12 +276,13 @@ footer nav a { padding: 10px 0; }
 
 /* Schermi stretti: pannello sopra, ingredienti su due righe */
 @media (max-width: 860px) {
-  .topbar { position: static; }
+  .topbar nav { gap: 14px; }
+  .topbar .wide, .hero-art { display: none; }
   .hero { padding: 24px 0 28px; }
-  section[id], .side { scroll-margin-top: 12px; }
 
   /* Filtri e indice scorrono in orizzontale fino al bordo dello schermo */
-  .chips, .toc { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding: 4px 20px; scrollbar-width: none; }
+  .chips, .toc { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding: 10px 20px; scrollbar-width: none; }
+  .toc { padding-block: 0; }
 
   .group { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0; }
   .group-title { position: static; }
@@ -283,15 +305,58 @@ footer nav a { padding: 10px 0; }
   .compare th, .compare td { padding-inline: 6px; font-size: .9rem; }
 }
 
+/* Telefono in orizzontale: poco spazio in altezza, le barre non restano fisse */
+@media (max-height: 480px) {
+  .topbar, .stickybar { position: static; }
+}
+
+/* ---------------------------- Animazioni ---------------------------- */
+@keyframes pop { 50% { transform: scale(1.25); } }
+@keyframes rise { from { opacity: .15; transform: translateY(28px); } }
+@keyframes drift { to { transform: translateY(-14px) rotate(7deg); } }
+@keyframes pulse { 50% { opacity: .45; } }
+
+/* Segnaposto durante il caricamento */
+.skeletons { margin-top: 24px; }
+.skeletons i { height: 160px; border-radius: var(--radius); background: var(--soft); animation: pulse 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art .icon { animation: drift 5s ease-in-out infinite alternate; }
+  .hero-art .icon:nth-child(2) { animation-duration: 7s; animation-direction: alternate-reverse; }
+  .hero-art .icon:nth-child(3) { animation-duration: 6s; }
+
+  /* Schede e sezioni entrano mentre si scorre, dove il browser lo supporta */
+  @supports (animation-timeline: view()) {
+    .group .card, .related .card, .step-block li {
+      animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0px entry 130px;
+    }
+  }
+
+  /* "Scheda completa" si apre gradualmente */
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { height: 0; overflow: clip; transition: height .35s var(--ease), content-visibility .35s allow-discrete; }
+  details[open]::details-content { height: auto; }
+}
+
+/* Passaggio tra elenco e ricetta: il titolo si sposta, il resto sfuma */
+.topbar { view-transition-name: topbar; }
+#category-chips { view-transition-name: chips; }
+#detail-title { view-transition-name: recipe-title; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation-duration: .12s; }
+::view-transition-new(root) { animation-duration: .3s; }
+::view-transition-group(*) { animation-duration: .35s; animation-timing-function: var(--ease); }
+
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, ::before { transition: none !important; animation: none !important; }
 }
 
 /* Stampa: solo la ricetta */
 @media print {
+  * { animation: none !important; }
   /* Colori chiari anche se il sistema usa il tema scuro */
   :root { color-scheme: light; --surface: #fff; --ink: #000; --muted: #444; --line: #ccc; --soft: #eee; --accent: #000; --accent-ink: #fff; --warm: #b5331c; --star: #eee; --star-ink: #000; --protein: #33568c; --carbs: #b98200; --fat: #cf4a30; }
-  .topbar, #list-view, .crumbs, .actions, .toc, #sec-varianti, #sec-altre, #sec-scheda, #add, #reset, footer, .ref, .act, .muted, .stepper button { display: none !important; }
+  .topbar, #list-view, .crumbs, .actions, .toc, .hero-art, #sec-varianti, #sec-altre, #sec-scheda, #add, #reset, footer, .ref, .act, .muted, .stepper button { display: none !important; }
   .layout { display: block; }
   .side { position: static; margin: 0; }
   .panel { border: 0; padding: 0; }

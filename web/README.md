@@ -14,7 +14,10 @@ Il sito statico è servito dalla root di GitHub Pages (branch main). Non richied
 
 - `#/` mostra l'elenco; `#/?cat=pasta` apre l'elenco filtrato per categoria.
 - `#/r/<categoria>/<scheda>?v=<versione>` apre una ricetta e una versione: l'indirizzo si può condividere o salvare nei preferiti.
-- Il tasto `/` porta alla ricerca.
+- «Cerca» nella barra superiore, o il tasto `/`, porta alla ricerca da ogni pagina.
+- Le categorie nell'elenco e l'indice nella scheda restano visibili durante lo scorrimento.
+- Le icone delle categorie sono in `index.html` (`i-<cartella>`): una categoria nuova funziona anche senza icona.
+- Le animazioni usano funzioni native del browser; dove mancano, o con «riduci movimento» attivo, il sito funziona senza.
 
 ## Regole
 

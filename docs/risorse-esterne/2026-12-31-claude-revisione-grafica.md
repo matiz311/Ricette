@@ -1,4 +1,4 @@
-# Rivedere la grafica del sito, chiamarlo Ricettizzo e installare le skill di design
+# Rivedere la grafica del sito, chiamarlo Ricettizzo e installare le skill di design, poi aggiungere animazioni e navigazione più facile da telefono e PC
 
 - **Data:** 2026-12-31
 - **Agente:** Claude Code (cloud)
