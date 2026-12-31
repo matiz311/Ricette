@@ -289,6 +289,8 @@ footer nav a { padding: 10px 0; }
 
 /* Stampa: solo la ricetta */
 @media print {
+  /* Colori chiari anche se il sistema usa il tema scuro */
+  :root { color-scheme: light; --surface: #fff; --ink: #000; --muted: #444; --line: #ccc; --soft: #eee; --accent: #000; --accent-ink: #fff; --warm: #b5331c; --star: #eee; --star-ink: #000; --protein: #33568c; --carbs: #b98200; --fat: #cf4a30; }
   .topbar, #list-view, .crumbs, .actions, .toc, #sec-varianti, #sec-altre, #sec-scheda, #add, #reset, footer, .ref, .act, .muted, .stepper button { display: none !important; }
   .layout { display: block; }
   .side { position: static; margin: 0; }
@@ -299,4 +301,5 @@ footer nav a { padding: 10px 0; }
   .macro-bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   input, select { border: 0; padding: 0; min-height: 0; }
   ol.checklist li { padding: 4px 0 4px 44px; min-height: 0; break-inside: avoid; }
+  ol.checklist li::before { top: 4px; width: 26px; height: 26px; font-size: .95rem; }
 }
