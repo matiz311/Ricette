@@ -84,7 +84,7 @@ const INGREDIENT_RULES = [
   [/^farfalle|^spaghetti/, "Pasta di semola"], [/^strozzapreti/, "Strozzapreti"],
   [/^borlotti/, "Borlotti"], [/^cannellini/, "Cannellini"], [/^fagioli rossi/, "Fagioli rossi"],
   [/^parmigiano/, "Parmigiano"], [/^pancetta/, "Pancetta"], [/^passata/, "Passata"],
-  [/^aghi di rosmarino|^rosmarino/, "Rosmarino"], [/^pepe/, "Pepe nero"], [/^peperoncino/, "Peperoncino"], [/^peperone/, "Peperoni"],
+  [/^aghi di rosmarino|^rosmarino/, "Rosmarino"], [/^pepe\b/, "Pepe nero"], [/^peperoncino/, "Peperoncino"], [/^peperone/, "Peperoni"],
   [/^dashi/, "Dashi"], [/^misto allo scoglio/, "Misto scoglio"], [/^petto di pollo/, "Petto di pollo"], [/^zucchin/, "Zucchine"],
   [/^besciamella/, "Besciamella"], [/^manzo/, "Manzo"], [/^paprika/, "Paprika"], [/^origano/, "Origano"], [/^tofu/, "Tofu"],
   [/^champignon/, "Funghi champignon"], [/^fesa di tacchino/, "Fesa di tacchino"], [/^broccoli/, "Broccoli"],
