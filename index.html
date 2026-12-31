@@ -4,23 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Ricette · Ricettario interattivo</title>
+  <meta name="theme-color" content="#33568c" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#243c63" media="(prefers-color-scheme: dark)">
+  <title>Ricettizzo</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="web/fonts/sansita-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="web/style.css">
   <script defer src="web/model.js"></script>
   <script defer src="web/app.js"></script>
 </head>
 <body>
+  <!-- Icone delle categorie: id = "i-" + cartella in ricette/ -->
+  <svg hidden aria-hidden="true">
+    <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 6l3 1.5L3 9v6l3 1.5L3 18c4 1 6-2 9-4 3 2 5 5 9 4l-3-1.5 3-1.5V9l-3-1.5L21 6c-4-1-6 2-9 4C9 8 7 5 3 6zM12 10v4"/></symbol>
+    <symbol id="i-risotti" viewBox="0 0 24 24"><path d="M3 12h18a9 8 0 0 1-6 7.5H9A9 8 0 0 1 3 12zM6 12c0-3 2.5-5 6-5s6 2 6 5M10 10l1-1M14 10.5l.8-1"/></symbol>
+    <symbol id="i-piatti-unici" viewBox="0 0 24 24"><circle cx="9.5" cy="12" r="6.5"/><circle cx="9.5" cy="12" r="3.5"/><path d="M16 12h6"/></symbol>
+    <symbol id="i-al-forno" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M7 6.5h.01M10 6.5h.01M7 12.5h10V17H7z"/></symbol>
+    <symbol id="i-zuppe" viewBox="0 0 24 24"><path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.5 13H5M19 13h2.5M9 8c-1-1.5 1-2.5 0-4M14 8c-1-1.5 1-2.5 0-4"/></symbol>
+    <symbol id="i-pizze-e-piadine" viewBox="0 0 24 24"><path d="M3 7c6-4 12-4 18 0l-9 14zM5 10c5-3 9-3 14 0"/><circle cx="10" cy="12.5" r="1"/><circle cx="13.5" cy="14.5" r="1"/></symbol>
+    <symbol id="i-cerca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+  </svg>
+
   <a class="skip" href="#main">Vai al contenuto</a>
 
   <header class="topbar">
     <div class="wrap bar">
-      <a class="brand" href="#/">Ricettario</a>
+      <a class="brand" href="#/">Ricettizzo</a>
       <nav aria-label="Principale">
-        <a href="#/">Tutte le ricette</a>
-        <a href="https://github.com/matiz311/Ricette/blob/main/FONTI_NUTRIZIONALI.md" target="_blank" rel="noopener">Fonti nutrizionali ↗</a>
-        <a href="https://matiz311.github.io/Ricette/pr-preview/">Anteprime PR</a>
-        <a href="https://github.com/matiz311/Ricette" target="_blank" rel="noopener">GitHub ↗</a>
+        <button type="button" id="go-search"><svg class="icon" aria-hidden="true"><use href="#i-cerca"/></svg> Cerca</button>
+        <a href="https://github.com/matiz311/Ricette/blob/main/FONTI_NUTRIZIONALI.md" target="_blank" rel="noopener">Fonti<span class="wide"> nutrizionali</span> ↗</a>
       </nav>
     </div>
   </header>
@@ -29,18 +41,23 @@
 
     <!-- ============================ ELENCO ============================ -->
     <section id="list-view" aria-labelledby="list-title">
-      <div class="hero">
+      <div class="hero band">
+        <div class="hero-art" aria-hidden="true">
+          <svg class="icon"><use href="#i-pasta"/></svg>
+          <svg class="icon"><use href="#i-pizze-e-piadine"/></svg>
+          <svg class="icon"><use href="#i-zuppe"/></svg>
+        </div>
         <h1 id="list-title">Ricette, a modo tuo.</h1>
         <p>Cerca un piatto, scegli la versione e adatta dosi e ingredienti: i valori nutrizionali si aggiornano subito.</p>
+        <div class="search">
+          <label for="search" class="sr-only">Cerca</label>
+          <input id="search" type="search" placeholder="Cerca una ricetta o un ingrediente" aria-keyshortcuts="/" autocomplete="off">
+          <kbd aria-hidden="true" title="Premi / per cercare">/</kbd>
+        </div>
       </div>
 
-      <div class="search">
-        <label for="search" class="sr-only">Cerca</label>
-        <input id="search" type="search" placeholder="Cerca una ricetta o un ingrediente…  (premi / )" autocomplete="off">
-      </div>
-
-      <div class="filters" aria-label="Filtri">
-        <div class="chips" id="category-chips" role="group" aria-label="Categoria"></div>
+      <div class="chips stickybar" id="category-chips" role="group" aria-label="Categoria"></div>
+      <div class="filters" role="group" aria-label="Filtri">
         <div class="filter-row">
           <label class="check"><input type="checkbox" id="protein"> Almeno 30 g di proteine</label>
           <label class="inline">Ordina
@@ -50,35 +67,43 @@
               <option value="energy">meno calorie</option>
             </select>
           </label>
-          <button type="button" id="clear" class="link">Azzera filtri</button>
+          <button type="button" id="clear" class="link" hidden>Azzera filtri</button>
         </div>
       </div>
 
-      <p id="status" role="status">Caricamento ricette…</p>
-      <div id="recipes"></div>
+      <div class="list-info">
+        <p id="status" role="status">Caricamento ricette…</p>
+        <p class="legend">Calorie da <span class="key protein">proteine</span> <span class="key carbs">carboidrati</span> <span class="key fat">grassi</span></p>
+      </div>
+      <div id="recipes">
+        <div class="grid skeletons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
     </section>
 
     <!-- ============================ SCHEDA ============================ -->
     <article id="detail-view" hidden aria-labelledby="detail-title">
+      <div class="band">
       <nav class="crumbs" aria-label="Percorso">
         <a href="#/">← Tutte le ricette</a>
         <span aria-hidden="true">/</span>
         <a id="crumb-cat" href="#/"></a>
       </nav>
 
-      <header class="dhead">
-        <h1 id="detail-title" tabindex="-1"></h1>
-        <ul id="badges" class="badges"></ul>
-        <p id="intro" class="lead"></p>
+      <h1 id="detail-title" tabindex="-1"></h1>
+      <ul id="badges" class="badges"></ul>
+      </div>
+
+      <div class="dhead">
+        <div id="intro" class="lead"></div>
         <div class="actions">
           <button type="button" id="copy">Copia lista della spesa</button>
           <button type="button" id="print">Stampa</button>
           <a id="edit" class="button" target="_blank" rel="noopener" title="Modifica la scheda Markdown su GitHub">Modifica la scheda ↗</a>
         </div>
         <p id="copy-status" class="muted" role="status"></p>
-      </header>
+      </div>
 
-      <nav class="toc" aria-label="In questa pagina">
+      <nav class="toc stickybar" aria-label="In questa pagina">
         <a href="#sec-ingredienti">Ingredienti</a>
         <a href="#sec-preparazione">Preparazione</a>
         <a href="#sec-varianti">Versioni</a>
@@ -150,6 +175,10 @@
 
   <footer class="wrap">
     Valori nutrizionali stimati, non analisi di laboratorio. Le sostituzioni sono simulazioni: consistenza, allergeni, cottura e resa vanno rivalutati. Nessun dato viene trasmesso: le personalizzazioni restano nel browser.
+    <nav aria-label="Progetto">
+      <a href="https://github.com/matiz311/Ricette" target="_blank" rel="noopener">Repository su GitHub</a>
+      <a href="https://matiz311.github.io/Ricette/pr-preview/">Anteprime delle modifiche</a>
+    </nav>
   </footer>
 </body>
 </html>
