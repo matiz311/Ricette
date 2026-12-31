@@ -1,4 +1,4 @@
-# Sito interattivo
+# Ricettizzo, il sito interattivo
 
 Il sito statico è servito dalla root di GitHub Pages (branch main). Non richiede un server, dipendenze esterne o token. Per provarlo in locale: `python -m http.server 8000`, poi aprire http://localhost:8000.
 
@@ -7,7 +7,8 @@ Il sito statico è servito dalla root di GitHub Pages (branch main). Non richied
 - `index.html`: struttura delle due viste, elenco e scheda.
 - `web/model.js`: legge README, fonti nutrizionali e schede Markdown e costruisce ricette e varianti.
 - `web/app.js`: navigazione, filtri, personalizzazioni, ricalcolo dei valori e mini-renderer Markdown.
-- `web/style.css`: stile; i colori sono variabili in `:root` (tema chiaro e scuro).
+- `web/style.css`: stile; i colori sono variabili in `:root` (tema chiaro e scuro). I colori `--protein`, `--carbs` e `--fat` sono gli stessi nella barra delle calorie, nella legenda e nella scheda.
+- `web/fonts/`: Sansita, il carattere dei titoli, con la sua licenza.
 
 ## Navigazione
 

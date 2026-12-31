@@ -16,6 +16,9 @@ const STORAGE = "ricettario:v2:" + (PREVIEW ? location.pathname.replace(/index\.
 const CATEGORIES = { "pasta": "Pasta", "risotti": "Risotti", "piatti-unici": "Piatti in padella", "al-forno": "Piatti al forno", "zuppe": "Zuppe e minestre", "pizze-e-piadine": "Pizze e piadine" };
 const MACROS = [["Energia", "kcal", 0], ["Proteine", "g", 2], ["Carboidrati", "g", 1], ["Grassi", "g", 3]];
 
+// Rispetta la preferenza di sistema "riduci movimento".
+const scrollMode = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
 const $ = id => document.getElementById(id);
 
 const state = {
@@ -195,7 +198,7 @@ function showList(cat) {
   if (cat !== null && cat !== undefined && cat !== state.filters.cat) { state.filters.cat = cat; buildFilters(); renderList(); }
   $("detail-view").hidden = true;
   $("list-view").hidden = false;
-  document.title = "Ricette · Ricettario interattivo";
+  document.title = "Ricettizzo";
   state.active = null;
   if (wasDetail) window.scrollTo(0, state.listScroll);
 }
@@ -207,7 +210,7 @@ document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#"]');
   if (!a || a.getAttribute("href").startsWith("#/")) return;
   const target = document.getElementById(a.getAttribute("href").slice(1));
-  if (target) { e.preventDefault(); target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  if (target) { e.preventDefault(); target.scrollIntoView({ behavior: scrollMode(), block: "start" }); }
 });
 
 // ---------------------------------------------------------------------------
@@ -245,18 +248,29 @@ function range(vs, i) {
   return f(lo) + (Math.round(lo) === Math.round(hi) ? "" : "–" + f(hi));
 }
 
+/** Barra: quota di calorie da proteine, carboidrati e grassi (4, 4 e 9 kcal/g). */
+function macroBar([, carbs, protein, fat]) {
+  const parts = [["protein", "proteine", protein * 4], ["carbs", "carboidrati", carbs * 4], ["fat", "grassi", fat * 9]];
+  const total = parts.reduce((s, p) => s + p[2], 0);
+  const bar = el("span", null, "macro-bar");
+  if (!(total > 0) || parts.some(p => p[2] < 0)) return bar;
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", "Calorie da " + parts.map(p => p[1] + " " + Math.round(p[2] / total * 100) + "%").join(", "));
+  bar.append(...parts.map(([cls, , v]) => { const s = el("span", null, cls); s.style.flexGrow = v / total; return s; }));
+  return bar;
+}
+
 function card(r, vs = eligible(r)) {
   const a = el("a", null, "card");
   a.href = "#/r/" + r.slug + "?v=" + encodeURIComponent(vs[0].key);
-  const category = categoryName(r.cat);
   const kinds = r.parts ? r.parts.impasti.length + " impasti · " + r.parts.condimenti.length + " condimenti"
     : r.v.length > 1 ? r.v.length + " versioni" : "";
   a.append(
-    el("span", category, "card-meal"),
     el("strong", r.title, "card-title"),
     el("span", null, "card-nums",
       el("span", range(vs, 0) + " kcal"),
       el("span", range(vs, 2) + " g proteine")),
+    macroBar(vs[0].n),
     el("small", "per porzione" + (kinds ? " · " + kinds : ""), "muted"));
   return a;
 }
@@ -279,7 +293,7 @@ function renderList() {
   const versions = filtered.reduce((s, r) => s + eligible(r).length, 0);
   $("status").textContent = filtered.length + " di " + state.recipes.length + " ricette" + (versions > filtered.length ? " · " + versions + " versioni consigliate" : "");
   $("clear").hidden = !(f.q || f.cat || f.protein);
-  if (!filtered.length) $("recipes").append(el("p", "Nessuna ricetta corrisponde ai filtri.", "empty"));
+  if (!filtered.length) $("recipes").append(el("p", "Nessuna ricetta corrisponde. Prova un altro ingrediente o azzera i filtri.", "empty"));
 }
 
 $("search").addEventListener("input", e => { state.filters.q = e.target.value; renderList(); });
@@ -304,7 +318,7 @@ function showRecipe(r, key) {
   state.active = r;
   $("list-view").hidden = true;
   $("detail-view").hidden = false;
-  document.title = r.title + " · Ricettario";
+  document.title = r.title + " · Ricettizzo";
   if (!sameRecipe) {
     $("detail-title").textContent = r.title;
     $("crumb-cat").textContent = categoryName(r.cat);
@@ -361,7 +375,7 @@ function selectVariant(v) {
   const meta = r.parts
     ? [v.m === "Base" ? "Solo impasto" : "Piatto", v.servings + " porzioni", ...r.parts.impasti[v.base].meta.split(" · ").slice(2)]
     : r.meta.split(" · ").map((t, i) => i === 0 && /pranzo|cena/i.test(t) ? "Piatto" : t);
-  $("badges").replaceChildren(...meta.filter(Boolean).map((t, i) => el("li", t, i === 0 ? "badge strong" : "badge")));
+  $("badges").replaceChildren(...meta.filter(t => t && t !== "Piatto").map(t => el("li", t, "badge")));
   if (v.recommended && r.parts) $("badges").append(el("li", "★ Abbinamento consigliato", "badge rec"));
   chooser();
   loadItems();
@@ -527,10 +541,11 @@ function totals() {
 
 function update() {
   const { n, issues } = totals(), o = state.original, bad = issues.length > 0;
-  $("metrics").replaceChildren(...MACROS.map(([label, unit, i]) => el("div", null, i === 0 ? "metric main" : "metric",
+  $("metrics").replaceChildren(...MACROS.map(([label, unit, i]) => el("div", null, "metric " + ["main", "carbs", "protein", "fat"][i],
     el("small", label),
     el("b", bad ? "—" : (i ? fmt(n[i]) : kcal(n[i])) + " " + unit),
     el("small", bad ? "calcolo incompleto" : "totale " + (i ? fmt(n[i] * state.servings) : kcal(n[i] * state.servings)) + " " + unit))));
+  if (!bad) $("metrics").firstChild.append(macroBar(n));
   $("limits").replaceChildren();
   const modified = isModified();
   $("notice").textContent = [o.notes, bad ? "Valori non calcolabili per: " + issues.join(", ") + "." : "",
@@ -553,7 +568,7 @@ function comparison() {
   $("comparison").replaceChildren(...r.v.map(v => {
     const a = el("a", (r.parts && v.recommended ? "★ " : "") + v.label);
     a.href = "#/r/" + r.slug + "?v=" + encodeURIComponent(v.key);
-    a.onclick = e => { e.preventDefault(); selectVariant(v); document.querySelector(".side").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    a.onclick = e => { e.preventDefault(); selectVariant(v); document.querySelector(".side").scrollIntoView({ behavior: scrollMode(), block: "start" }); };
     const tr = el("tr", null, v === cur ? "current" : "", el("td", null, null, a));
     [0, 2, 1, 3].forEach(i => tr.append(el("td", i ? fmt(v.n[i]) + " g" : kcal(v.n[i]))));
     return tr;

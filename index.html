@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Ricette · Ricettario interattivo</title>
+  <meta name="theme-color" content="#33568c" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#243c63" media="(prefers-color-scheme: dark)">
+  <title>Ricettizzo</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%85%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="web/fonts/sansita-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="web/style.css">
   <script defer src="web/model.js"></script>
   <script defer src="web/app.js"></script>
@@ -15,12 +18,9 @@
 
   <header class="topbar">
     <div class="wrap bar">
-      <a class="brand" href="#/">Ricettario</a>
+      <a class="brand" href="#/">Ricettizzo</a>
       <nav aria-label="Principale">
-        <a href="#/">Tutte le ricette</a>
         <a href="https://github.com/matiz311/Ricette/blob/main/FONTI_NUTRIZIONALI.md" target="_blank" rel="noopener">Fonti nutrizionali ↗</a>
-        <a href="https://matiz311.github.io/Ricette/pr-preview/">Anteprime PR</a>
-        <a href="https://github.com/matiz311/Ricette" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
@@ -29,14 +29,14 @@
 
     <!-- ============================ ELENCO ============================ -->
     <section id="list-view" aria-labelledby="list-title">
-      <div class="hero">
+      <div class="hero band">
         <h1 id="list-title">Ricette, a modo tuo.</h1>
         <p>Cerca un piatto, scegli la versione e adatta dosi e ingredienti: i valori nutrizionali si aggiornano subito.</p>
-      </div>
-
-      <div class="search">
-        <label for="search" class="sr-only">Cerca</label>
-        <input id="search" type="search" placeholder="Cerca una ricetta o un ingrediente…  (premi / )" autocomplete="off">
+        <div class="search">
+          <label for="search" class="sr-only">Cerca</label>
+          <input id="search" type="search" placeholder="Cerca una ricetta o un ingrediente" aria-keyshortcuts="/" autocomplete="off">
+          <kbd aria-hidden="true" title="Premi / per cercare">/</kbd>
+        </div>
       </div>
 
       <div class="filters" aria-label="Filtri">
@@ -54,29 +54,35 @@
         </div>
       </div>
 
-      <p id="status" role="status">Caricamento ricette…</p>
+      <div class="list-info">
+        <p id="status" role="status">Caricamento ricette…</p>
+        <p class="legend">Calorie da <span class="key protein">proteine</span> <span class="key carbs">carboidrati</span> <span class="key fat">grassi</span></p>
+      </div>
       <div id="recipes"></div>
     </section>
 
     <!-- ============================ SCHEDA ============================ -->
     <article id="detail-view" hidden aria-labelledby="detail-title">
+      <div class="band">
       <nav class="crumbs" aria-label="Percorso">
         <a href="#/">← Tutte le ricette</a>
         <span aria-hidden="true">/</span>
         <a id="crumb-cat" href="#/"></a>
       </nav>
 
-      <header class="dhead">
-        <h1 id="detail-title" tabindex="-1"></h1>
-        <ul id="badges" class="badges"></ul>
-        <p id="intro" class="lead"></p>
+      <h1 id="detail-title" tabindex="-1"></h1>
+      <ul id="badges" class="badges"></ul>
+      </div>
+
+      <div class="dhead">
+        <div id="intro" class="lead"></div>
         <div class="actions">
           <button type="button" id="copy">Copia lista della spesa</button>
           <button type="button" id="print">Stampa</button>
           <a id="edit" class="button" target="_blank" rel="noopener" title="Modifica la scheda Markdown su GitHub">Modifica la scheda ↗</a>
         </div>
         <p id="copy-status" class="muted" role="status"></p>
-      </header>
+      </div>
 
       <nav class="toc" aria-label="In questa pagina">
         <a href="#sec-ingredienti">Ingredienti</a>
@@ -150,6 +156,10 @@
 
   <footer class="wrap">
     Valori nutrizionali stimati, non analisi di laboratorio. Le sostituzioni sono simulazioni: consistenza, allergeni, cottura e resa vanno rivalutati. Nessun dato viene trasmesso: le personalizzazioni restano nel browser.
+    <nav aria-label="Progetto">
+      <a href="https://github.com/matiz311/Ricette" target="_blank" rel="noopener">Repository su GitHub</a>
+      <a href="https://matiz311.github.io/Ricette/pr-preview/">Anteprime delle modifiche</a>
+    </nav>
   </footer>
 </body>
 </html>
