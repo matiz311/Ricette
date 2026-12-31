@@ -45,6 +45,22 @@ const assert = require('node:assert/strict');
     assert.match(await page.locator('#metrics .main b').innerText(),/202/);
     await page.locator('#top').selectOption('-1');
     assert.match(await page.locator('#metrics .main b').innerText(),/155/);
+    // Riferimenti: peperone e peperoncino non sono pepe.
+    assert.deepEqual(await page.evaluate(() => ['peperone pulito','peperoncino in polvere','pepe nero'].map(n => state.profiles[matchIngredient(n, state.profiles)].name)),
+      ['Peperoni crudi','Peperoncino di Cayenna in polvere','Pepe nero macinato']);
+    // Piatto illustrato: ogni ricetta ha un disegno e un ingrediente tolto sparisce.
+    await page.goto(base+'#/r/piatti-unici/chili-di-tofu-e-champignon');
+    await page.waitForFunction(() => document.getElementById('detail-title').textContent.startsWith('Chili di tofu'));
+    const pieces = () => page.locator('#plate svg g').count();
+    const before = await pieces();
+    assert.ok(before > 10);
+    assert.equal(await page.locator('#ingredients .act button').first().isVisible(),false);
+    await page.locator('#edit-items').click();
+    await page.locator('#ingredients .act button').first().click();
+    assert.ok(await pieces() < before);
+    await page.locator('#reset').click();
+    assert.equal(await pieces(),before);
+    assert.ok(await page.evaluate(() => state.recipes.every(r => r.v.every(v => v.top === -1 || platedVersion(r, v).querySelector('g')))), 'Piatto vuoto');
     // Navigazione: categoria nell'indirizzo, indice attivo, ricerca da ogni pagina, "indietro".
     for (const viewport of [{width:390,height:844},{width:1280,height:900}]) {
       await page.setViewportSize(viewport);

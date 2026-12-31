@@ -6,6 +6,7 @@ Il sito statico è servito dalla root di GitHub Pages (branch main). Non richied
 
 - `index.html`: struttura delle due viste, elenco e scheda.
 - `web/model.js`: legge README, fonti nutrizionali e schede Markdown e costruisce ricette e varianti.
+- `web/plate.js`: disegna il piatto illustrato dagli ingredienti; per un ingrediente nuovo basta una riga in `FOODS`.
 - `web/app.js`: navigazione, filtri, personalizzazioni, ricalcolo dei valori e mini-renderer Markdown.
 - `web/style.css`: stile; i colori sono variabili in `:root` (tema chiaro e scuro). I colori `--protein`, `--carbs` e `--fat` sono gli stessi nella barra delle calorie, nella legenda e nella scheda.
 - `web/fonts/`: Sansita, il carattere dei titoli, con la sua licenza.
@@ -16,7 +17,8 @@ Il sito statico è servito dalla root di GitHub Pages (branch main). Non richied
 - `#/r/<categoria>/<scheda>?v=<versione>` apre una ricetta e una versione: l'indirizzo si può condividere o salvare nei preferiti.
 - «Cerca» nella barra superiore, o il tasto `/`, porta alla ricerca da ogni pagina.
 - Le categorie nell'elenco e l'indice nella scheda restano visibili durante lo scorrimento.
-- Le icone delle categorie sono in `index.html` (`i-<cartella>`): una categoria nuova funziona anche senza icona.
+- Le icone delle categorie sono in `index.html` (`i-<cartella>`): una categoria nuova funziona anche senza icona. La tinta di ogni categoria è `--tint` in `web/style.css`.
+- Nella scheda gli ingredienti si leggono come lista; «Modifica dosi e ingredienti» mostra i campi.
 - Le animazioni usano funzioni native del browser; dove mancano, o con «riduci movimento» attivo, il sito funziona senza.
 
 ## Regole

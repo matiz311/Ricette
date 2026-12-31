@@ -5,7 +5,7 @@
 // Due viste gestite dall'indirizzo (hash):
 //   #/                         elenco con ricerca e filtri
 //   #/r/<categoria>/<scheda>?v=<versione>   scheda della ricetta
-// I dati arrivano da web/model.js; questo file si occupa solo di mostrarli
+// I dati arrivano da web/model.js, i piatti illustrati da web/plate.js; questo file si occupa solo di mostrarli
 // e di gestire le personalizzazioni (salvate in localStorage).
 // =============================================================================
 
@@ -187,6 +187,7 @@ async function start() {
     all.filter(x => x.status === "rejected").forEach(x => console.error(x.reason));
     buildFilters();
     renderList();
+    ideas();
     const errors = all.length - state.recipes.length;
     if (errors) $("status").textContent += " · " + errors + " schede non leggibili: controlla il README e il formato Markdown.";
     route(true);
@@ -211,27 +212,27 @@ function route(first) {
     const r = state.recipes.find(x => x.slug === h.slug);
     if (r) {
       if (first || $("list-view").hidden) return showRecipe(r, h.v);
-      // Il titolo della scheda in elenco diventa il titolo della pagina.
-      const title = cardTitle(r.slug);
-      if (title) title.style.viewTransitionName = "recipe-title";
-      return transition(() => { if (title) title.style.viewTransitionName = ""; showRecipe(r, h.v); });
+      // Titolo e piatto della scheda in elenco diventano quelli della pagina.
+      const shared = morph(r.slug);
+      return transition(() => { shared.forEach(n => { n.style.viewTransitionName = ""; }); showRecipe(r, h.v); });
     }
   }
   if ($("detail-view").hidden) return showList(h.cat);
   const slug = state.active?.slug;
-  let title;
-  transition(() => {
-    showList(h.cat);
-    title = cardTitle(slug);
-    if (title) title.style.viewTransitionName = "recipe-title";
-  }, () => { if (title) title.style.viewTransitionName = ""; });
+  let shared = [];
+  transition(() => { showList(h.cat); shared = morph(slug); }, () => shared.forEach(n => { n.style.viewTransitionName = ""; }));
 }
 
-/** Titolo della ricetta nell'elenco, se è visibile sullo schermo. */
-function cardTitle(slug) {
-  const t = [...document.querySelectorAll("#recipes .card")].find(c => c.dataset.slug === slug)?.querySelector(".card-title");
-  const box = t?.getBoundingClientRect();
-  return box && box.bottom > 0 && box.top < innerHeight ? t : null;
+/** Collega titolo e piatto di una scheda visibile alla pagina della ricetta, per la transizione. */
+function morph(slug) {
+  const c = [...document.querySelectorAll("#recipes .card")].find(c => c.dataset.slug === slug);
+  const box = c?.getBoundingClientRect();
+  if (!box || box.bottom < 0 || box.top > innerHeight) return [];
+  return [[".card-title", "recipe-title"], [".plate", "recipe-plate"]].map(([selector, name]) => {
+    const n = c.querySelector(selector);
+    n.style.viewTransitionName = name;
+    return n;
+  });
 }
 
 function showList(cat) {
@@ -329,19 +330,46 @@ function macroBar([, carbs, protein, fat]) {
   return bar;
 }
 
+/** Tempo indicato nella riga di servizio della scheda, se c'è. */
+function timeOf(r) {
+  const t = r.meta.split(" · ").find(x => /\d\s*(min|h\b|or[ae])/.test(x));
+  return t ? t.replace(/ circa$/, "").replace("minuti", "min") : "";
+}
+
+/** Piatto illustrato di una versione. */
+function platedVersion(r, v) {
+  return plate(r.cat, v.groups.flatMap(g => g.items), v.servings);
+}
+
+/** Tre piatti a caso, di categorie diverse, nella testata dell'elenco. */
+function ideas() {
+  const mixed = state.recipes.map(r => [Math.random(), r]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const picks = mixed.filter((r, i) => mixed.findIndex(x => x.cat === r.cat) === i).slice(0, 3);
+  $("hero-art").replaceChildren(...picks.map(r => {
+    const a = el("a", null, null, platedVersion(r, r.v.find(v => v.recommended) || r.v[0]));
+    a.href = "#/r/" + r.slug;
+    a.title = r.title;
+    a.setAttribute("aria-label", r.title);
+    return a;
+  }));
+}
+
 function card(r, vs = eligible(r)) {
   const a = el("a", null, "card");
   a.href = "#/r/" + r.slug + "?v=" + encodeURIComponent(vs[0].key);
   a.dataset.slug = r.slug;
-  const kinds = r.parts ? r.parts.impasti.length + " impasti · " + r.parts.condimenti.length + " condimenti"
+  a.dataset.cat = r.cat;
+  const time = timeOf(r);
+  const kinds = r.parts ? r.parts.impasti.length + (r.parts.impasti.length === 1 ? " impasto · " : " impasti · ") + r.parts.condimenti.length + (r.parts.condimenti.length === 1 ? " condimento" : " condimenti")
     : r.v.length > 1 ? r.v.length + " versioni" : "";
-  a.append(
+  a.append(el("span", null, "card-art", platedVersion(r, vs[0])), el("span", null, "card-body",
     el("strong", r.title, "card-title"),
+    time ? el("span", null, "card-time", icon("tempo"), time) : "",
     el("span", null, "card-nums",
       el("span", range(vs, 0) + " kcal"),
       el("span", range(vs, 2) + " g proteine")),
     macroBar(vs[0].n),
-    el("small", "per porzione" + (kinds ? " · " + kinds : ""), "muted"));
+    el("small", "per porzione" + (kinds ? " · " + kinds : ""), "muted")));
   return a;
 }
 
@@ -409,11 +437,23 @@ function showRecipe(r, key) {
     $("full").replaceChildren(markdown(r.md.replace(/^# .+$/m, ""), r.path));
     $("copy-status").textContent = "";
     related();
+    setEditing(false);
   }
   selectVariant(variant);
+  if (!sameRecipe) expandIntro(false);
   spy();
   if (!sameRecipe) { window.scrollTo(0, 0); $("detail-title").focus({ preventScroll: true }); }
 }
+
+/** Le introduzioni lunghe partono accorciate, così gli ingredienti restano vicini. */
+function expandIntro(on) {
+  const box = $("intro"), b = $("more-intro");
+  box.classList.toggle("short", !on);
+  b.setAttribute("aria-expanded", on);
+  b.textContent = on ? "Riduci" : "Leggi tutto";
+  if (!on) b.hidden = box.scrollHeight <= box.clientHeight + 2;
+}
+$("more-intro").onclick = () => expandIntro($("more-intro").getAttribute("aria-expanded") !== "true");
 
 /** Evidenzia nell'indice la sezione che si sta leggendo. */
 function spy() {
@@ -520,6 +560,20 @@ function save() {
   } catch { /* archiviazione non disponibile: le modifiche valgono solo per questa visita */ }
 }
 
+/** Quantità leggibile per le porzioni scelte; mantiene l'intervallo della scheda se la dose è originale. */
+function qtyText(i, factor) {
+  if (i.amount === null) return i.quantity;
+  return fmt(i.amount * factor) + (i.max != null && i.amount === i.oldAmount ? "–" + fmt(i.max * factor) : "") + " " + i.unit;
+}
+
+/** Passa dalla lista da leggere ai campi modificabili. */
+function setEditing(on) {
+  $("sec-ingredienti").className = on ? "editing" : "reading";
+  $("edit-items").setAttribute("aria-pressed", on);
+  $("edit-items").textContent = on ? "Fine modifiche" : "Modifica dosi e ingredienti";
+}
+$("edit-items").onclick = () => transition(() => setEditing($("edit-items").getAttribute("aria-pressed") !== "true"));
+
 /** Tabella degli ingredienti, raggruppata per sezione. */
 function draw() {
   const v = state.original, factor = state.servings / v.servings, table = $("ingredients");
@@ -563,7 +617,8 @@ function row(i, factor) {
   const tr = el("tr", null, i.removed ? "removed" : "");
   // Nome
   const swapped = i.profile !== i.oldProfile && p[i.profile] && i.index !== -1;
-  const name = el("td", null, "name", el("span", i.name));
+  const name = el("td", null, "name", el("i", null, "swatch"), el("span", i.name));
+  name.firstChild.style.background = foodColor(swapped ? p[i.profile].name : i.name);
   if (swapped) name.append(el("small", "→ sostituito con " + p[i.profile].name, "swap"));
   if (i.removed) name.append(el("small", "rimosso", "swap"));
   // Quantità
@@ -574,9 +629,9 @@ function row(i, factor) {
   input.value = i.amount === null ? "" : +(i.amount * factor).toFixed(2);
   input.oninput = () => { i.amount = input.value === "" ? null : Math.max(0, Number(input.value)) / factor; update(); };
   input.onchange = () => draw();
-  qty.append(el("span", null, "qty-line", input, el("span", i.amount === null ? "" : i.unit, "unit")));
-  if (i.amount === null) qty.append(el("small", i.quantity));
-  else if (i.max != null) qty.append(el("small", "Scheda: " + fmt(i.oldAmount * factor) + "–" + fmt(i.max * factor) + " " + i.unit));
+  qty.append(el("span", qtyText(i, factor), "qty-text"), el("span", null, "qty-line", input, el("span", i.amount === null ? "" : i.unit, "unit")));
+  if (i.amount === null) qty.append(el("small", i.quantity, "edit-only"));
+  else if (i.max != null) qty.append(el("small", "Scheda: " + fmt(i.oldAmount * factor) + "–" + fmt(i.max * factor) + " " + i.unit, "edit-only"));
   else if (/\(/.test(i.quantity)) qty.append(el("small", i.quantity.replace(/^[^(]*/, "")));
   // Riferimento nutrizionale / sostituzione
   const ref = el("td", null, "ref");
@@ -653,6 +708,8 @@ function update() {
     });
   }
   $("limits").replaceChildren();
+  // Il piatto segue le modifiche: un ingrediente tolto sparisce, uno sostituito cambia.
+  $("plate").replaceChildren(plate(state.active.cat, state.items.map(i => ({ ...i, name: i.profile !== i.oldProfile && state.profiles[i.profile]?.name || i.name })), o.servings));
   const modified = isModified();
   $("notice").textContent = [o.notes, bad ? "Valori non calcolabili per: " + issues.join(", ") + "." : "",
     modified && state.items.some(i => i.removed || i.profile !== i.oldProfile || i.index === -1) ? "Ricetta personalizzata: verifica il procedimento." : ""].filter(Boolean).join(" ");
@@ -713,7 +770,7 @@ $("copy").onclick = async () => {
     if (!items.length) continue;
     if (title) lines.push(title.toUpperCase());
     items.forEach(i => lines.push("- " + (i.profile !== i.oldProfile && p[i.profile] ? p[i.profile].name : i.name) + ": " +
-      (i.amount === null ? i.quantity : fmt(i.amount * factor) + (i.max != null && i.amount === i.oldAmount ? "–" + fmt(i.max * factor) : "") + " " + i.unit)));
+      qtyText(i, factor)));
     lines.push("");
   }
   const s = lines.join("\n").trim();
